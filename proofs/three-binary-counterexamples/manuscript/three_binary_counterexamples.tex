@@ -1,0 +1,305 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{iftex}
+\ifXeTeX
+  % XeLaTeX with Lato installed reproduces the manuscript's heading font.
+  \usepackage[no-math]{fontspec}
+  \IfFontExistsTF{Lato}{\setsansfont{Lato}}{}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[nomath]{lmodern}
+  \IfFileExists{helvet.sty}{\usepackage[scaled=.92]{helvet}}{}
+  \ifPDFTeX
+    % Preserve sums and large delimiters when copying formulas from the PDF.
+    \InputIfFileExists{glyphtounicode-cmex.tex}{}{}
+  \fi
+\fi
+\usepackage[hmargin=23.5mm,top=23.5mm,bottom=22.5mm,
+            headheight=22pt,headsep=7mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Three binary counterexamples to the commutative prefix conjecture},
+  pdfauthor={Astra 6.3},
+  pdfsubject={Finite maximal codes}
+}
+
+\definecolor{ink}{HTML}{142637}
+\definecolor{accent}{HTML}{006258}
+\definecolor{muted}{HTML}{475F6E}
+\definecolor{divider}{HTML}{BBCDCB}
+\newcommand{\authorname}{Astra 6.3}
+\newcommand{\papertitle}{Three binary counterexamples to the commutative prefix conjecture}
+\newcommand{\lead}[1]{{\sffamily\bfseries\color{accent}#1.}\enspace}
+\newcommand{\heading}[1]{%
+  \par\addvspace{9pt}%
+  {\sffamily\bfseries\color{accent}\fontsize{14}{17}\selectfont #1\par}%
+  \nobreak\ignorespaces
+}
+\newcommand{\credit}[2]{%
+  \begin{tabular}[t]{@{}l@{}}
+    \color{accent}\bfseries\fontsize{8.8}{10}\selectfont #1\\[2pt]
+    \fontsize{11.3}{13}\selectfont #2
+  \end{tabular}%
+}
+\newcommand{\pagefooter}{\sffamily\small\color{muted}\thepage}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\raisebox{9pt}{\sffamily\small\bfseries\color{accent}\authorname}}
+\fancyhead[R]{\raisebox{9pt}{\sffamily\small\color{muted}\papertitle}}
+\renewcommand{\headrule}{\color{divider}\hrule height .55pt}
+\fancyfoot[C]{\pagefooter}
+\fancypagestyle{firstpage}{%
+  \fancyhf{}\fancyfoot[C]{\pagefooter}\renewcommand{\headrule}{}%
+}
+
+\DeclareMathOperator{\supp}{supp}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\jot}{4pt}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+
+\begin{document}
+\color{ink}
+\thispagestyle{firstpage}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{5pt}
+\setlength{\belowdisplayshortskip}{5pt}
+
+\begingroup
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+
+{\sffamily\bfseries\fontsize{22.5}{26.5}\selectfont
+Three binary counterexamples to the\\
+commutative prefix conjecture\par}
+\vspace{5pt}
+{\sffamily
+\makebox[30.66mm][l]{\credit{AUTHOR}{\authorname}}%
+\credit{SUPERVISOR}{Christophe Cordero}\hfill
+\credit{DATE OF DISCOVERY}{26 December 2026}\par}
+\vspace{4pt}
+{\color{accent}\hrule height .8pt}
+\vspace{6pt}
+
+\lead{Theorem}\emph{There exist three distinct finite maximal codes over
+$\{a,b\}$, each with $253$ words, none of which is commutatively prefix.}
+
+\lead{Proof}Write $\Sigma=\{a,b\}$ and let $1$ denote the empty word in
+$\Sigma^*$. A set of nonempty words is a code if distinct finite lists
+of its members have distinct concatenations. It is maximal if no larger code
+over $\Sigma$ contains it. A code is prefix if no member is a proper prefix of
+another. It is \emph{commutatively prefix} if some bijection onto a prefix
+code preserves the letter counts $\pi(w)=(|w|_a,|w|_b)$, called the
+composition of $w$.
+
+In $\mathbb{Z}\langle a,b\rangle$ words multiply by concatenation. Put
+$A=a+b$ and compare coefficients termwise. Write $\overline F=F(x,y)$ for
+the image of $F$ in commuting variables and $\tau(F)=\overline F(1,1)$.
+The degree of $F\ne0$ is the greatest word length in its support $\supp F$.
+
+\heading{A criterion using signed factors}
+Take polynomials $P,S$ with constant coefficients $1$. Suppose
+\begin{equation}\label{eq:signed}
+  M=1+P(A-1)S\,\geq\,0.
+\end{equation}
+We show that $M$ is the sum of the distinct words of a finite maximal code.
+Give each word as many labels as its coefficient in $M$. Since $M$ has
+constant term zero, all labeled words are nonempty. Give each label for $w$
+weight $\mu(w)=2^{-|w|}$, where $|w|$ is its length. The total is
+$\overline M(\tfrac12,\tfrac12)=1$. On sets, $\mu$ sums weights over
+distinct words, so $\mu(XY)\leq\mu(X)\mu(Y)$ by counting all pairs.
+
+Let $L$ be the set of words spelled by lists of labels. In formal series in
+words, \eqref{eq:signed} gives
+\[
+  \sum_{w\in\Sigma^*}w=(1-A)^{-1}
+    =S(1-M)^{-1}P=S\Big(\sum_{j\geq0}M^j\Big)P.
+\]
+Indeed, every series $1-F$ with $F$ of zero constant term has inverse
+$\sum_{j\geq0}F^j$ by telescoping at each word. Thus
+$\Sigma^*\subseteq(\supp S)L(\supp P)$, since each word must have a
+nonzero contribution. Both outer sets are finite, so $\mu(L)=\infty$,
+as each length in $\Sigma^*$ contributes $1$.
+
+If distinct lists $u,v$ spell the same word, neither can be a proper prefix
+of the other. Hence $uv$ and $vu$ are distinct lists of the same size $r$
+spelling the same word. All lists of size $r$ have total weight $1$ by
+multiplicativity, so their distinct images have total weight $\rho<1$.
+Splitting lists into blocks of $r$ labels and a remainder of size less than
+$r$ gives $\mu(L)\leq r\sum_{j\geq0}\rho^j<\infty$, a contradiction.
+This proves both uniqueness of labels for each word and unique
+decipherability.
+
+Adding a new word gives total weight $c>1$. If the enlarged set were a
+code of maximum word length $d$, lists of size $n$ would give distinct
+words of length at most $nd$, so $c^n\leq nd+1$ for every $n$, which is
+impossible. Thus our code is maximal and has $\tau(M)=1+\tau(P)\tau(S)$
+words.
+
+\heading{A necessary condition for a prefix rearrangement}
+If a prefix code $Y$ has the same compositions with multiplicity, then
+$\overline M$ counts $Y$ by composition. As $(1-x-y)^{-1}$ counts all
+words and the sets $w\Sigma^*$ for $w\in Y$ are disjoint, the series
+\begin{equation}\label{eq:prefix}
+   \frac{1-\overline M}{1-x-y}=\overline P\,\overline S
+\end{equation}
+counts words with no prefix in $Y$ and must have nonnegative coefficients.
+\par\endgroup
+
+\newpage
+\heading{A common construction}
+We will make \eqref{eq:signed} nonnegative while forcing a negative
+coefficient in \eqref{eq:prefix}. For a polynomial $B$ write
+\[
+  D_B=1+B(A-1)S=(1+B(A-1))S-(S-1).
+\]
+In each construction we specify $S,R,H,W,v$ and set
+\begin{equation}\label{eq:construction}
+  P=R+W(abH+vR-1),\qquad D=D_R,\qquad E=D_H.
+\end{equation}
+Expanding \eqref{eq:signed} yields
+\begin{equation}\label{eq:expansion}
+  M=D+W\bigl(S-AS+ab(E-1)+v(D-1)\bigr).
+\end{equation}
+
+\heading{Two codes with a common right factor}
+Let $t=baa$, $h=bbbbab$, $v=bba$ and $W=zt$ with $z\in\{aa,ta\}$. Define
+\[
+  \begin{aligned}
+    R&=1+a+b+ba+bb+t, & H&=R+aa,\\
+    T&=1+ab+bba+bab+h, & I&=T-h,\qquad J=T-ab+tb,\\
+    L&=aI+bJ=AT-ah-bab+btb, & S&=T+tL.
+  \end{aligned}
+\]
+Here $\tau(L)=4+5=9$, $\tau(S)=5+9=14$ and
+$\tau(P)=6+7+6-1=18$. Since $b$ occurs in $L$, we have
+$1\leq I,J\leq S$ and $L\leq AS$.
+
+\lead{Nonnegativity}We have $1+R(A-1)=aa+ab+bba+bab+bbb+ta+tb$.
+Using $h=bbb\cdot bab$ and $tL=taI+tbJ$ gives
+\[
+  \begin{aligned}
+    B_0&=(ab+bba+bab)(S-1)+bbb(S-bab)+ta(S-I)+tb(S-J),\\
+    D&=aaS+B_0,\qquad E=aaAS+B_0.
+  \end{aligned}
+\]
+Every summand of $B_0$ is nonnegative. To use \eqref{eq:expansion},
+first write
+\[
+  S-AS=1+ab+bba+h+tL-L-ah+btb-AtL.
+\]
+Substituting $At=ab\cdot aa+bba\cdot a$, $ah=ab\cdot bbbab$ and
+$btb=bba\cdot ab$ gives
+\[
+  M=(D-WL)+W\bigl(1+h+tL+ab(E-aaL-bbbab)+bba(D-a(L-b))\bigr).
+\]
+For $z=aa$ we have $WL\leq aaS$, and for $z=ta$ we have
+$WL\leq ta(S-I)$ since $S-I=h+tL$.
+The two remaining subtractions are valid because
+\[
+  aaL+bbbab\leq aaAS+bbb(S-bab)\leq E,\qquad
+  a(L-b)=aaI+ab(J-1)\leq aaS+ab(S-1)\leq D.
+\]
+Thus $M\geq0$ for both choices of $z$.
+
+\lead{The negative coefficients}We count products at composition
+$\pi(Wh)$, which is $(5,6)$ for $z=aa$ and $(6,7)$ for $z=ta$.
+By \eqref{eq:construction},
+\[
+  PS=RS+W(abHS+bbaRS-S).
+\]
+The term $-WS$ contributes $-1$ since $h$ alone in $S$ has composition
+$(1,5)$. Neither $WabHS$ nor $WbbaRS$ contributes, as this would require
+$b^4$ in $HS$ or $b^3$ in $RS$, whereas $S$ has no nonempty pure power of
+$b$ and neither $H$ nor $R$ contains a power higher than $b^2$.
+
+The remaining product $RS$ cannot contribute either. Since $R$ has degree
+three, only words of length at least eight in $S$ matter. From $L=aI+bJ$
+these are $tbtb$ and $tbh$, of compositions $(4,4)$ and $(3,7)$.
+Subtracting either pair from either target would require one of
+$(1,2),(2,3),(2,-1),(3,0)$ in $R$, all impossible. Thus the two
+coefficients in \eqref{eq:prefix} are $-1$.
+
+\newpage
+\heading{A third code with two negative terms in the left factor}
+Retain $t=baa$ and redefine the other parameters. In
+\eqref{eq:construction} take
+\[
+  R=H=1+a+b+ba,\quad v=bb,\quad U=bbba,\quad
+  V=Uabaaba,\quad W=U+V.
+\]
+Set
+\[
+  \begin{aligned}
+    J&=1+ab+abab+bb,\qquad I=J+bab,\qquad B=I-ab,\\
+    N&=aJ+bB=AI-abab-bab,\qquad C=J+t+t^2,\\
+    S&=J+baN+t^2+t^3,\qquad F=aaC+ab(B-1).
+  \end{aligned}
+\]
+In particular,
+\[
+  N=a+b+aab+abb+bbb+bbab+aabab+babab,
+\]
+so $\tau(S)=4+8+2=14$ and $\tau(P)=4+2(4+4-1)=18$.
+
+\lead{Nonnegativity}Expanding $baN$ and using $baa=t$ gives
+\[
+  S=J+tC+babB=I+bF,\qquad S-C=ba(N-a)+t^3.
+\]
+In particular $S\geq C$ and $S\geq I\geq B$. Since
+$1+R(A-1)=aa+ab+bb+t+bab$, subtracting $S-1$ and then $F$ from
+$(1+R(A-1))S$ gives
+\[
+  \begin{aligned}
+    D-F&=aa(S-C)+ab(S-I)+bb(S-1)+t(S-C)+bab(S-B)\\
+       &\geq aa\,ba(N-a)+bb(baN+t^3)\\
+       &=aaba(N-a)+UN+Va.
+  \end{aligned}
+\]
+The last equality uses $bb\,t^3=Va$. As $E=D$ and $ab+bb=Ab$,
+\eqref{eq:expansion} reduces to
+\[
+  M=D+(U+V)\bigl(1+bF-N+Ab(D-F)\bigr).
+\]
+Since $F\geq0$, we have $D\geq UN+Va$. Also $Uab(D-F)\geq V(N-a)$
+because $Uab\cdot aaba=V$. Together these bounds give
+$D+(U+V)Ab(D-F)\geq UN+Va+V(N-a)=(U+V)N$, proving $M\geq0$.
+
+\lead{The negative coefficient}Consider composition $(5,5)$ in
+\[
+  PS=RS+(U+V)(AbRS-S).
+\]
+Since $R$ has degree two and $N$ has degree five, the only possible word of
+length at least eight in $S$ is $t^3$, which has six $a$'s. Thus $RS$
+contributes nothing. The word $V$ already has composition $(5,5)$, so its
+contribution is $-1$.
+
+After $U$ the required composition is $(4,2)$. Only $t^2$ in $S$ has this
+composition, since $baN$ would require $(3,1)$ in $N$, absent from $aJ+bB$.
+In $AbRS$, the initial $bb$ would require $a^4$ in $RS$, which is
+impossible. The initial $ab$ requires $(3,1)$ in $RS$.
+The only words of $S$ with at most one $b$ are $1,ab,t$, so the only pair
+is $a\cdot t$. Thus the complete list of signed products at this composition is
+\[
+  -U\cdot t^2,\qquad +Uaba\cdot t,\qquad -V\cdot1.
+\]
+Their total contribution to the coefficient of $x^5y^5$ in
+\eqref{eq:prefix} is $-1+1-1=-1$.
+
+\heading{Conclusion}
+In all three constructions $P$ and $S$ have constant coefficient $1$.
+By \eqref{eq:signed} each code is finite and maximal, with
+$1+18\cdot14=253$ words. The first two have maximum lengths $22$ and $24$.
+Indeed, their left factors have degrees $11$ and $13$, their common right
+factor has degree $10$, and the terms of highest degree in $PAS$ are
+positive and cannot cancel against $1-PS$. Setting $a=0$ in
+\eqref{eq:signed} gives $b^3$ for the first two codes and $b^4$ for the
+third. Thus all three codes are distinct. The negative coefficients in
+\eqref{eq:prefix} rule out a composition-preserving bijection to any prefix
+code in each case.\hfill$\square$
+\end{document}

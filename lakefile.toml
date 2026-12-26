@@ -1,6 +1,6 @@
 name = "CodeTheoryProofs"
 version = "0.2.0"
-defaultTargets = ["ThreeWordCodes", "NonfreeBinaryFactor", "SubalgebraFreeness", "SmallestNoncompletable"]
+defaultTargets = ["ThreeWordCodes", "NonfreeBinaryFactor", "SubalgebraFreeness", "SmallestNoncompletable", "ThreeBinary"]
 
 [[require]]
 name = "mathlib"
@@ -22,3 +22,7 @@ srcDir = "proofs/undecidable-subalgebra-freeness/lean"
 [[lean_lib]]
 name = "SmallestNoncompletable"
 srcDir = "proofs/smallest-noncompletable-code/lean"
+
+[[lean_lib]]
+name = "ThreeBinary"
+srcDir = "proofs/three-binary-counterexamples/lean"
