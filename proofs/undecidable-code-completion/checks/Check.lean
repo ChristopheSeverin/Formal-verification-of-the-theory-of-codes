@@ -17,6 +17,16 @@ open CodeCompletion
 #check masked_systems_undecidable
 #check table_undecidable
 #check Clock.Post.table_iff_halts
+#check Clock.Post.Effective.matrix_prim
+#check Clock.Post.Effective.no_negative_on_wellFormed
+#check Clock.Post.Effective.undecidable
+#check Clock.Post.Effective.instructions_prim
+#check Clock.Post.Effective.instructions_iff
+#check Clock.Post.Effective.special_instructions
+#check Clock.Post.Effective.instructions_undecidable
+#print axioms CodeCompletion.Clock.Post.Effective.instructions_undecidable
+#check Reading.Graph.solves_of_required
+#check Diagram.solves_of_completion
 #check Grid.extract
 #check Grid.Data.forced_zero
 #check Lift.lifting

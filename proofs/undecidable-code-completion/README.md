@@ -29,9 +29,13 @@ are `masked_systems_undecidable` and `table_undecidable`. Both problems are
 indexed by a natural number specifying an input for the fixed universal machine
 from [SubalgebraFreeness](../undecidable-subalgebra-freeness/lean/SubalgebraFreeness/Universal.lean).
 The second uses a finite Boolean table. The two cycle lengths and the real masks
-are existentially quantified. The input of the undecidability theorem is the
-number, so it does not by itself establish the computability of a compiler to
-any chosen serialization of finite tables.
+are existentially quantified. For the actual finite input format,
+[ClockEffectiveSolver](lean/CodeCompletion/ClockEffectiveSolver.lean) proves
+`Clock.Post.Effective.instructions_undecidable`. Here the input consists of
+natural-number lists encoding exact-one equations and pairs of names for
+horizontal and vertical arrows. The map producing these lists is primitive
+recursive. The solution may use unknown cycles and masks. Halting supplies a
+solution on equal cycles of length at least two with singleton masks.
 
 ## Proof map
 
@@ -45,23 +49,40 @@ any chosen serialization of finite tables.
 | §5 | [Lift](lean/CodeCompletion/Lift.lean) gives finite positive completion from path positivity and two rank inequalities. [LiftEncoding](lean/CodeCompletion/LiftEncoding.lean) adds isolated edges before prefix substitution. |
 | §§6–10 | [LiftRoutes](lean/CodeCompletion/LiftRoutes.lean) proves uniqueness in cycle coordinates and the marker delay formulas. [LiftCycle](lean/CodeCompletion/LiftCycle.lean) derives the polynomial identity under an explicit representation hypothesis. [LiftLabels](lean/CodeCompletion/LiftLabels.lean) verifies inequalities for the specified endpoint classes. |
 
+[ReadingGraphWords](lean/CodeCompletion/ReadingGraphWords.lean) proves that
+the prescribed words form a finite set and derives the tests from membership
+in a finite maximal code. In [MainTheorem](lean/CodeCompletion/MainTheorem.lean),
+`Diagram.solves_of_completion` therefore has no separate hypothesis about
+possible cuts in a completion.
+
+[Channels](lean/CodeCompletion/Channels.lean) turns paired observations
+and selector equations into a solution of the machine table.
+[Special](lean/CodeCompletion/Special.lean) and
+[Slices](lean/CodeCompletion/Slices.lean) convert a periodic Boolean filling
+into the translated equations used in the central construction.
+[LiftCentralRows](lean/CodeCompletion/LiftCentralRows.lean) and
+[LiftCentralVisibility](lean/CodeCompletion/LiftCentralVisibility.lean)
+prove the row and visibility calculations under the stated indexing and cost
+conditions. [Attachments](lean/CodeCompletion/Attachments.lean) and
+[LiftCentralAllocation](lean/CodeCompletion/LiftCentralAllocation.lean)
+supply the transfer identities and the pointwise allocation bounds.
+
 ## Remaining construction
 
 The theorem `statement_of_diagrams` displays the outstanding work as hypotheses.
-One family of diagrams must meet **all five** conditions simultaneously.
+One family of diagrams must meet **all four** conditions simultaneously.
 
-1. Give the graph, phases, transfers, contacts and probes for each input and
-   prove that its size and list of numbered prescribed paths are computable.
-2. Prove `WordTests` for those paths in every finite maximal completion,
-   including the uniform bounds for the entry and central windows.
-3. Prove `Decode` by implementing all incidences and recovering the specified
-   Boolean wires and common arrows from any grid solution.
-4. Prove `Fill` by placing the observations, bits and corrections throughout
+1. Construct the graphs and prescribed paths for each input. A `Diagram`
+   includes the phases, labels and proof that its plan contains every required
+   word. Prove computability of the graph size and list of numbered paths.
+2. Prove `Decode` by implementing all incidences and obtaining the selector
+   equations and pairs of observations from any grid solution.
+3. Prove `Fill` by placing the observations, bits and corrections throughout
    that same grid for the singleton-mask solution.
-5. Prove `Build` by constructing finite path factors from a special grid
-   solution. This includes the edge-word interpretation of cycle coordinates,
-   the central and transfer terms, longer paths, the prescribed generators
-   and the classification of every defect.
+4. Prove `Build` by constructing finite path factors from the periodic
+   central rectangle. This includes the edge-word interpretation of cycle
+   coordinates, assembly of the central and transfer terms on longer paths,
+   membership of the prescribed generators and classification of every defect.
 
 ## Verification
 

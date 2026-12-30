@@ -2,7 +2,8 @@ module
 
 public import CodeCompletion.ClockTable
 public import CodeCompletion.Compiler
-public import CodeCompletion.Grid
+public import CodeCompletion.Slices
+public import CodeCompletion.ReadingGraphWords
 public import CodeCompletion.LiftEncoding
 
 /-! # The finite completion problem
@@ -55,12 +56,6 @@ theorem table_undecidable :
     ¬ ComputablePred fun m => Post.Satisfiable (inputTable m) :=
   fun h => table_not_coRE h.not.to_re
 
-/-- The special solutions used on the constructive side of the proof. -/
-def SpecialAxis {I H : Type} {A : Grid.Axis I H} (U : Grid.Values A) (n : ℕ) : Prop :=
-  (∀ h, ¬ A.rigid h → U.n h = n) ∧
-  ∀ i h, h ∈ A.row i → ∀ c, c < U.n h →
-    (U.mask h (A.variant i h) c ↔ c = (if A.variant i h then 2 else 1) % U.n h)
-
 /-- The graph and the rectangular data for one instance. -/
 structure Diagram where
   plan : Plan
@@ -75,35 +70,35 @@ structure Diagram where
   A : Grid.Axis I H
   B : Grid.Axis J G
   pins : H → G → Prop
-  left : Grid.Side A
-  right : Grid.Side B
+  V : Type
+  U : Type
+  leftCopies : Finite V
+  rightCopies : Finite U
+  left : Reading.Graph.Side A V
+  right : Reading.Graph.Side B U
+  labels : Reading.Graph.Labels left
+  labels' : Reading.Graph.Labels right
   central : List Bool
+  required : ∀ w, Reading.Graph.Required labels labels' central pins w → w ∈ plan.words
 
 namespace Diagram
 
 variable (d : Diagram)
 
-/-- The concrete word tests must be justified from the prescribed paths.
-The hypothesized tests do not include any conclusion about orders or counts. -/
-def WordTests : Prop :=
-  ∀ M : Set (List Bool), IsMaximalCode M → M.Finite →
-    (∀ w ∈ d.plan.words, w ∈ M) → Reading.Guards M false true (d.plan.size+1) →
-    ∀ b : ℕ, 0 < b → (∀ w ∈ M, w.length ≤ b) →
-      Grid.Tests d.left d.right d.central d.pins M b
-
-theorem solves_of_completion (tests : d.WordTests) (hc : Completable d.plan.words) :
+/-- The order and cut tests are consequences of the word inclusions.
+This implication has no hypothesis about any reading in the completion. -/
+theorem solves_of_completion (hc : Completable d.plan.words) :
     ∃ D : Grid.Data d.A d.B, D.Solves d.pins := by
   obtain ⟨M,sub,hm⟩ := hc
   have guard := d.plan.guards_mem (M := ↑M) sub
-  have fin := Finset.finite_toSet M
-  obtain ⟨b,hb,_⟩ := Reading.uniform_padding hm fin (by decide : false ≠ true) guard.one
-  have hp : 0 < b := hb [true] guard.one
-  exact Grid.extract _ _ _ hm guard.one hp hb (tests _ hm fin sub guard b hp hb)
+  exact Reading.Graph.solves_of_required d.labels d.labels' (x := d.central) hm
+    (Finset.finite_toSet M) guard (fun w hw => sub w (d.required w hw))
 
 /-- An arbitrary solution of the signal equations must decode to the
 masked system for the input. -/
 def Decode (m : ℕ) : Prop :=
-  ∀ D : Grid.Data d.A d.B, D.Solves d.pins → Post.Satisfiable (inputTable m)
+  ∀ D : Grid.Data d.A d.B, D.Solves d.pins →
+    ∃ (i j : ℕ) (_ : NeZero i) (_ : NeZero j), Nonempty (Grid.Readout D (inputTable m) i j)
 
 /-- The converse direction only uses the singleton-mask realization. -/
 def Fill (m : ℕ) : Prop :=
@@ -111,7 +106,7 @@ def Fill (m : ℕ) : Prop :=
     ∀ W : Post.Solution (Fin n) (Fin n) (inputTable m),
       W.X = Masks.singletons 1 → W.Y = Masks.singletons 1 →
       W.u 1 = true → W.v 1 = true →
-      ∃ D : Grid.Data d.A d.B, D.Solves d.pins ∧ SpecialAxis D.U n ∧ SpecialAxis D.V n
+      ∃ P : Grid.Physical d.A d.B n, P.Exact d.pins
 
 /-- The local factors are needed only on the original edge alphabet.
 The conditions are coefficient inequalities on composable paths, plus
@@ -136,21 +131,45 @@ theorem complete_of_factors (C : d.Factors) : Completable d.plan.words :=
   graph_complete (Lift.edge_certificate C.paths C.qpaths C.p0 C.q0 C.fp C.fq
     C.labels C.positive) C.strict
 
-def Build : Prop :=
-  ∀ n : ℕ, 2 ≤ n → ∀ D : Grid.Data d.A d.B, D.Solves d.pins →
-    SpecialAxis D.U n → SpecialAxis D.V n → Nonempty d.Factors
+/-- The construction only requires a periodic family of binary matrices
+with the specific incidences and delays, and the prescribed origins. -/
+structure Central (n : ℕ) where
+  R : Lift.Central.Rectangle d.I d.J d.H d.G
+  left : R.left = d.A.row
+  right : R.right = d.B.row
+  eta : ∀ i h, R.eta i h = Grid.offset (d.A.variant i h)
+  eta' : ∀ j g, R.eta' j g = Grid.offset (d.B.variant j g)
+  periodic : ∀ h g x y, R.X h g x y =
+    R.X h g (x % (d.A.period n h : ℤ)) (y % (d.B.period n g : ℤ))
+  prescribed : ∀ h g, d.pins h g → R.X h g 0 0 = 1
 
-theorem necessary {m : ℕ} (ht : d.WordTests) (hd : d.Decode m)
+def toCentral {n : ℕ} [NeZero n] {P : Grid.Physical d.A d.B n} (hp : P.Exact d.pins) :
+    d.Central n where
+  R := P.data.central (P.solves hp) d.A.special d.B.special d.left.used d.right.used
+  left := rfl
+  right := rfl
+  eta _ _ := rfl
+  eta' _ _ := rfl
+  periodic h g x y := congrArg Reading.indicator (propext (P.data.periodic h g x y))
+  prescribed h g p := by
+    change Reading.indicator (P.data.F h g 0 0) = 1
+    simp [Reading.indicator,(P.solves hp).1 h g p]
+
+def Build : Prop :=
+  ∀ n : ℕ, 2 ≤ n → d.Central n → Nonempty d.Factors
+
+theorem necessary {m : ℕ} (hd : d.Decode m)
     (hc : Completable d.plan.words) : Halts m := by
-  obtain ⟨D,hD⟩ := d.solves_of_completion ht hc
-  exact (Post.table_iff_halts machine (Universal.input m)).mp (hd D hD)
+  obtain ⟨D,hD⟩ := d.solves_of_completion hc
+  obtain ⟨i,j,hi,hj,⟨W⟩⟩ := hd D hD
+  exact (Post.table_iff_halts machine (Universal.input m)).mp W.satisfiable
 
 theorem sufficient {m : ℕ} (hf : d.Fill m) (hb : d.Build)
     (h : Halts m) : Completable d.plan.words := by
   obtain ⟨n,hn,le,W,ax,ay,u,v⟩ :=
     Post.special_of_halts (M := machine) (w := Universal.input m) h
-  obtain ⟨D,hD,hu,hv⟩ := hf n le W ax ay u v
-  exact d.complete_of_factors (hb n le D hD hu hv).some
+  obtain ⟨P,hP⟩ := hf n le W ax ay u v
+  exact d.complete_of_factors (hb n le (d.toCentral hP)).some
 
 end Diagram
 
@@ -159,12 +178,11 @@ The conclusion includes the code promise and every finite alphabet of
 cardinality at least two. -/
 theorem statement_of_diagrams (d : ℕ → Diagram)
     (effective : Computable fun m => (d m).plan.description)
-    (tests : ∀ m, (d m).WordTests)
     (decode : ∀ m, (d m).Decode m)
     (fill : ∀ m, (d m).Fill m)
     (build : ∀ m, (d m).Build) : Statement :=
   statement_of_binary (Plan.effective (P := fun m => (d m).plan) effective)
-    (fun _ => one_mem _) (fun m => (d m).necessary (tests m) (decode m))
+    (fun _ => one_mem _) (fun m => (d m).necessary (decode m))
     (fun m => (d m).sufficient (fill m) (build m))
 
 end CodeCompletion
