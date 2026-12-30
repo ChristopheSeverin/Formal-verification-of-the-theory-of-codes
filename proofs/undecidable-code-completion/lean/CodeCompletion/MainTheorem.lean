@@ -1,16 +1,16 @@
 module
 
 public import CodeCompletion.PanelsComplete
-public import CodeCompletion.GraphAssembly
+public import CodeCompletion.GraphNetworkComplete
 public import CodeCompletion.Slices
 public import CodeCompletion.ReadingGraphWords
 public import CodeCompletion.LiftEncoding
 
 /-! # The finite completion problem
 
-The reduction computes the entire binary instance. Its necessity direction
-is unconditional. The remaining obligation in statement_of_build is the
-construction of the global finite path factors on positive instances.
+The binary instance is primitive recursive. Its finite maximal
+completions exist exactly on the halting inputs. The last two theorems
+exclude negative semidecision, hence also decision, on the code promise.
 -/
 
 @[expose] public section
@@ -204,7 +204,7 @@ theorem completion_iff {m : ℕ} (R : Realization (instructions m))
 
 end Realization
 
-/-- Conditional reduction. All construction obligations are explicit.
+/-- Reduction for a computable family of diagrams.
 The conclusion includes the code promise and every finite alphabet of
 cardinality at least two. -/
 theorem statement_of_diagrams (d : ∀ m, Realization (instructions m))
@@ -222,8 +222,7 @@ theorem instance_prim : Primrec instanceWords := GraphCode.compiled_prim
 theorem halts_of_completable {m : ℕ} (h : Completable (instanceWords m)) : Halts m :=
   (Realization.compiled (instructions m)).halts_of_completion h
 
-/-- Only the global path-factor construction remains. All data of the
-instance, including the list of numbered prescriptions, are fixed. -/
+/-- Reduction for the fixed family of numbered instructions. -/
 theorem statement_of_build
     (build : ∀ m, (Realization.compiled (instructions m)).diagram.Build) : Statement :=
   statement_of_diagrams (fun m => Realization.compiled (instructions m))
@@ -234,10 +233,8 @@ namespace GraphCode
 open Clock.Post.Effective.Links
 open Lift.Cycle.Numbering (Column)
 
-/-- The remaining task is to realize the specified tables simultaneously
-on the four-cycle alphabet, including positivity on arbitrary paths
-and both rank inequalities. The hypothesis only asks for agreement on
-cycles, entries and one connector. The prescribed support is a consequence. -/
+/-- Realizing all the tables on the four-cycle alphabet suffices.
+The prescribed support is a consequence of the local tables. -/
 def Assembly (e : Instructions) : Prop :=
   ∀ (n : ℕ) (hn : 2 ≤ n) (D : Sheet (Links.A e) (Links.B e) n),
     (∀ h g, Links.origin e h g → D.R.X h g 0 0 = 1) →
@@ -277,5 +274,38 @@ end GraphCode
 theorem statement_of_assembly
     (build : ∀ m, GraphCode.Assembly (instructions m)) : Statement :=
   statement_of_build fun m => GraphCode.build_of_assembly (build m)
+
+namespace GraphCode
+
+/-- All tables are realized by a single pair of finite path factors.
+Neither the construction nor positivity requires restrictions on pins. -/
+theorem assembly (e : Instructions) : Assembly e := by
+  intro n hn D _ _ _ _ _ _ _ _ _ _
+  exact Network.complete D (left e) (right e) hn (left_first e) (right_first e)
+
+end GraphCode
+
+/-- The compiler maps natural numbers to finite binary word lists.
+Its output is completable exactly when the universal machine halts. -/
+theorem completable_iff_halts (m : ℕ) :
+    Completable (instanceWords m) ↔ Halts m :=
+  (Realization.compiled (instructions m)).completion_iff
+    (GraphCode.build_of_assembly (GraphCode.assembly (instructions m)))
+
+/-- Even the negative answers cannot be recognized on the promise.
+Off the promise the recognizer may behave arbitrarily. -/
+theorem no_negative_on_codes (A : Type) [Fintype A] [Nontrivial A] [Primcodable A] :
+    ¬ RejectsOnCodes A := by
+  obtain ⟨a,b,hab⟩ := exists_pair_ne A
+  have eq (m : ℕ) :
+      Completable ((instanceWords m).map (List.map (binaryLetters a b))) ↔ Halts m :=
+    (rename_iff (one_mem _) (binaryLetters_injective hab)).trans (completable_iff_halts m)
+  exact reduction ((rename_prim a b).to_comp.comp instance_prim.to_comp)
+    (fun m => (eq m).mp) (fun m => (eq m).mpr)
+
+/-- For each fixed finite alphabet of size at least two, no partial
+algorithm decides inclusion in a finite maximal code on all finite codes. -/
+theorem finite_maximal_completion_undecidable : Statement :=
+  fun A _ _ _ h => no_negative_on_codes A h.rejects
 
 end CodeCompletion

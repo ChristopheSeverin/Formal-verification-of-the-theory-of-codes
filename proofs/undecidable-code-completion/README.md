@@ -7,11 +7,10 @@
 
 **Author** Astra 6.3 · **Supervisor** Christophe Cordero · **Discovery** 30 December 2026
 
-**Status — partial formalization.** The manuscript claims that for every fixed
-finite alphabet with at least two letters, no algorithm decides whether a given
-finite code lies in a finite maximal code on that alphabet. The Lean target is
-`CodeCompletion.Statement`. There is currently no unconditional proof of this
-target in this entry.
+For every fixed finite alphabet with at least two letters, no algorithm
+decides whether a given finite code lies in a finite maximal code on that
+alphabet. The main theorem is `CodeCompletion.finite_maximal_completion_undecidable`.
+Its type is `CodeCompletion.Statement`, with no construction hypothesis.
 
 ## Reading the statements
 
@@ -22,9 +21,9 @@ set of generators. The definition of maximality from
 quantifies over all larger codes, including infinite ones.
 [Reduction](lean/CodeCompletion/Reduction.lean) permits a partial recursive
 algorithm with arbitrary behavior on noncodes. Even a search procedure for
-negative cases on the promise would lead to a contradiction given the reduction.
+negative cases on the promise is ruled out by `no_negative_on_codes`.
 
-Two unconditional results in [MainTheorem](lean/CodeCompletion/MainTheorem.lean)
+Two intermediate results in [MainTheorem](lean/CodeCompletion/MainTheorem.lean)
 are `masked_systems_undecidable` and `table_undecidable`. Both problems are
 indexed by a natural number specifying an input for the fixed universal machine
 from [SubalgebraFreeness](../undecidable-subalgebra-freeness/lean/SubalgebraFreeness/Universal.lean).
@@ -79,9 +78,9 @@ completion parses any particular word.
 | §7 | [Slices](lean/CodeCompletion/Slices.lean) supplies the central equations. [LiftCentralRows](lean/CodeCompletion/LiftCentralRows.lean) and [LiftCentralVisibility](lean/CodeCompletion/LiftCentralVisibility.lean) give deficits, stabilization and the correction theorem under the specified indexing and cost hypotheses. |
 | §§8–10 | [LiftTransferBridge](lean/CodeCompletion/LiftTransferBridge.lean), [LiftTransferPaths](lean/CodeCompletion/LiftTransferPaths.lean) and [LiftTransferFinite](lean/CodeCompletion/LiftTransferFinite.lean) give the transfer identities, simultaneous allocations, finite bounds and coefficient calculations for the specified profiles. [LiftLabels](lean/CodeCompletion/LiftLabels.lean) checks both inequalities for classified defects. |
 
-## The remaining construction
+## The binary instances and their completions
 
-The reduction now fixes the entire family of binary instances.
+The reduction computes a binary instance on every input.
 [GraphViewPanels](lean/CodeCompletion/GraphViewPanels.lean) encodes rows,
 signals, variants and pins. [GraphPhasesProbes](lean/CodeCompletion/GraphPhasesProbes.lean)
 enumerates all probes. [GraphComposition](lean/CodeCompletion/GraphComposition.lean)
@@ -92,7 +91,7 @@ list with exactly the prescriptions used in the necessity proof.
 The input of `instanceWords` is the index of the universal computation.
 `instance_prim` proves that this function is primitive recursive, and
 `halts_of_completable` proves that completion implies halting for this
-very function. Both proofs are unconditional.
+very function. The converse uses the construction below.
 
 ### Single connectors
 
@@ -118,17 +117,45 @@ uses no information about the coefficients on paths crossing multiple
 connectors. [GraphPacking](lean/CodeCompletion/GraphPacking.lean) transfers
 the typed support to the exact bounded alphabet of the computed plan.
 
-### Open proof obligation
+### From one connector to three
 
-`statement_of_assembly` reduces the goal to `GraphCode.Assembly` on the
-computed instances. This requires constructing two finite languages on
-the typed graph, verifying agreement with all the single-connector tables
-simultaneously, and proving positivity and the two rank inequalities
-globally. In particular the corrections across two and three connectors
-must be realized in the same languages. The coefficient calculation for
-an isolated connector does not prove this. The earlier theorem
-`statement_of_build` states the obligation on the bounded alphabet instead.
-Both statements are conditional.
+[GraphNetworkUnion](lean/CodeCompletion/GraphNetworkUnion.lean) combines the
+wings and the center. [GraphNetworkTables](lean/CodeCompletion/GraphNetworkTables.lean)
+proves that adding paths of degree at least two without entry letters
+preserves the local tables. The degree counts occurrences of edges outside
+the four cycles.
+
+The spelling map in [GraphNetworkForms](lean/CodeCompletion/GraphNetworkForms.lean)
+is injective. [GraphNetworkCorrections](lean/CodeCompletion/GraphNetworkCorrections.lean)
+specifies the coefficient for each spelling. A positive coefficient requires
+at most two gap turns. [GraphNetworkRead](lean/CodeCompletion/GraphNetworkRead.lean)
+proves finiteness of both factors and shows that their indicators agree
+with the intended coefficients.
+
+[LiftMultiple](lean/CodeCompletion/LiftMultiple.lean) splits the convolution
+at the transfer and the exit. [LiftMultipleNetwork](lean/CodeCompletion/LiftMultipleNetwork.lean)
+applies this computation on graph paths. The exit cases are treated in
+[LiftMultipleProbe](lean/CodeCompletion/LiftMultipleProbe.lean),
+[LiftMultipleRight](lean/CodeCompletion/LiftMultipleRight.lean) and
+[LiftMultipleLeft](lean/CodeCompletion/LiftMultipleLeft.lean). The last case
+includes paths crossing all three connectors.
+
+[GraphNetworkValidity](lean/CodeCompletion/GraphNetworkValidity.lean) and
+[GraphNetworkValidityExtras](lean/CodeCompletion/GraphNetworkValidityExtras.lean)
+give composability and both rank inequalities. The classification in
+[GraphNetworkPathsAll](lean/CodeCompletion/GraphNetworkPathsAll.lean) also
+covers entries and unused probe letters. [GraphNetworkComplete](lean/CodeCompletion/GraphNetworkComplete.lean)
+combines the cases to produce a single pair of factors for each sheet.
+
+### Closing the reduction
+
+In [MainTheorem](lean/CodeCompletion/MainTheorem.lean), `GraphCode.assembly`
+instantiates this result on every instruction list. The theorem
+`completable_iff_halts` gives the equivalence on the binary outputs of
+`instanceWords`. These outputs need not be codes on negative instances.
+A putative recognizer for negative answers on codes, run alongside a
+search for a decoding ambiguity, would recognize nonhalting. This proves
+`no_negative_on_codes`, hence the stated undecidability theorem.
 
 ## Verification
 
@@ -143,5 +170,4 @@ make -B papers
 
 The audit traverses the public declarations of `CodeCompletion` and checks
 transitive axiom dependencies against `propext`, `Classical.choice` and
-`Quot.sound`. A passing audit of the conditional theorem leaves its
-construction hypothesis to be proved.
+`Quot.sound`.

@@ -6,11 +6,33 @@ import CodeCompletion
 
 open CodeCompletion
 
--- Expose the quantifiers, including every hypothesis of the conditional result.
+-- Expose the quantifiers and check the promised problem independently.
 #print CodeCompletion.Statement
 #print CodeCompletion.DecidesOnCodes
 #print CodeCompletion.Completable
 #print ThreeWordCodes.IsMaximalCode
+#print CodeCompletion.IsCode
+#check CodeCompletion.finite_maximal_completion_undecidable
+#print axioms CodeCompletion.finite_maximal_completion_undecidable
+#check CodeCompletion.no_negative_on_codes
+#print axioms CodeCompletion.no_negative_on_codes
+#check CodeCompletion.completable_iff_halts
+#print axioms CodeCompletion.completable_iff_halts
+#check GraphCode.Network.complete
+#check GraphCode.assembly
+#print axioms CodeCompletion.GraphCode.assembly
+
+-- Unfold the promise and spell out the existence of the finite supercode.
+example (A : Type) [Fintype A] [Nontrivial A] [Primcodable A] :
+    ¬ ∃ d : List (List A) →. Bool, Partrec d ∧
+      ∀ X, IsCode X →
+        let p := ∃ M : Finset (List A), (∀ w ∈ X, w ∈ M) ∧
+          ThreeWordCodes.IsMaximalCode (M : Set (List A))
+        (true ∈ d X ↔ p) ∧ (false ∈ d X ↔ ¬p) :=
+  finite_maximal_completion_undecidable A
+
+example : ¬ DecidesOnCodes Bool := finite_maximal_completion_undecidable Bool
+
 #print CodeCompletion.Feasible
 #check code_computable
 #check Clock.Post.cyclic_iff_halts
@@ -85,8 +107,7 @@ example {A : Type} [Fintype A] [Nontrivial A] {a b : A} (h : a ≠ b)
     Completable (X.map (List.map (binaryLetters a b))) ↔ Completable X :=
   rename_iff one (binaryLetters_injective h)
 
--- Inspect every public declaration in the new namespace, including the modules
--- not yet used by the conditional reduction. Also reject new public axioms.
+-- Inspect all public declarations in this namespace and reject new public axioms.
 run_cmd do
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
   let env ← Lean.getEnv
