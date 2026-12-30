@@ -1,9 +1,7 @@
 module
 
-public import CodeCompletion.Attachments
-public import CodeCompletion.ClockEffectiveSolver
-public import CodeCompletion.LiftCentralAllocation
-public import CodeCompletion.LiftCentralVisibility
-public import CodeCompletion.LiftCycle
+public import CodeCompletion.EnumeratePanels
+public import CodeCompletion.LiftConcreteLayout
 public import CodeCompletion.LiftLabels
+public import CodeCompletion.LiftTransferFinite
 public import CodeCompletion.MainTheorem

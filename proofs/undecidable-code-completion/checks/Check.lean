@@ -27,10 +27,29 @@ open CodeCompletion
 #print axioms CodeCompletion.Clock.Post.Effective.instructions_undecidable
 #check Reading.Graph.solves_of_required
 #check Diagram.solves_of_completion
+#check Clock.Post.Effective.Links.halts_of_rectangles
+#check Clock.Post.Effective.Links.compiled_prim
+#check Clock.Post.Effective.Links.possible_iff
+#check Clock.Post.Effective.Links.special_iff
+#check Clock.Post.Effective.Links.rectangles_undecidable
+#check Clock.Post.Effective.Links.special_undecidable
+#check Clock.Post.Effective.Links.Layout.compiled_expanded
+#check Clock.Post.Effective.Links.Layout.represents_left
+#check Clock.Post.Effective.Links.Layout.represents_right
+#check Grid.Replicate.Ordered.ordered_plan
+#check Lift.Cycle.Numbering.positive
+#check Lift.Cycle.Numbering.labelled
+#print axioms CodeCompletion.Clock.Post.Effective.Links.rectangles_undecidable
+#check Realization.exists_graph
+#check Realization.halts_of_completion
+#print axioms CodeCompletion.Realization.halts_of_completion
 #check Grid.extract
 #check Grid.Data.forced_zero
 #check Lift.lifting
 #check statement_of_diagrams
+#check statement_of_compiler
+#print CodeCompletion.Diagram.Build
+#print CodeCompletion.Diagram.Factors
 #print axioms CodeCompletion.masked_systems_undecidable
 #print axioms CodeCompletion.statement_of_diagrams
 

@@ -37,52 +37,67 @@ horizontal and vertical arrows. The map producing these lists is primitive
 recursive. The solution may use unknown cycles and masks. Halting supplies a
 solution on equal cycles of length at least two with singleton masks.
 
+## What the reduction establishes
+
+In [PanelsComplete](lean/CodeCompletion/PanelsComplete.lean), the namespace
+`Clock.Post.Effective.Links` contains the following unconditional results.
+
+* `possible_iff` and `special_iff` identify halting with the existence of
+  a solution of the **constructed** rectangle equations. The first permits
+  arbitrary orders and masks. The second requires singleton masks and a
+  common period of at least two for every nonrigid signal.
+* `rectangles_undecidable` and `special_undecidable` use the finite
+  instruction lists as the input format for these two problems.
+  `negative_not_re` also rules out a negative semidecision procedure for
+  the first problem.
+* [ClockLayoutPanels](lean/CodeCompletion/ClockLayoutPanels.lean) and
+  [EnumeratePanels](lean/CodeCompletion/EnumeratePanels.lean) compute
+  incidences, rigid names and pins by primitive recursion. Their proofs
+  relate the computed lists to both normalized axes. This includes the
+  independent copies needed for separation.
+
+[MainTheorem](lean/CodeCompletion/MainTheorem.lean) proves
+`Realization.exists_graph` for every instruction list. Each realization
+contains **exactly** the binary prescriptions of its two layouts together
+with the three guards, up to order and repeated words.
+`Realization.halts_of_completion` proves that a finite maximal completion
+of these words implies halting. There is no assumption about how the
+completion parses any particular word.
+
 ## Proof map
 
-| Manuscript | Formal results |
+| Manuscript | Main Lean results |
 | --- | --- |
-| Opening reduction | [Promise](lean/CodeCompletion/Promise.lean) proves soundness and completeness of a finite residual test and computability of unique decipherability. [Alphabet](lean/CodeCompletion/Alphabet.lean) proves invariance of finite completion under an injective change of finite alphabet when one singleton letter is prescribed. |
-| §1, masked arrows | [ClockMasks](lean/CodeCompletion/ClockMasks.lean) constructs an isometry by matching Gram matrices and reflecting vectors. [Clock](lean/CodeCompletion/Clock.lean) proves synchronization by iterating the marked components. [ClockRun](lean/CodeCompletion/ClockRun.lean), [ClockSystem](lean/CodeCompletion/ClockSystem.lean) and [ClockRealization](lean/CodeCompletion/ClockRealization.lean) relate the array constraints to actual runs in both directions. |
-| §1, machine | [ClockMachine](lean/CodeCompletion/ClockMachine.lean) and [ClockProgram](lean/CodeCompletion/ClockProgram.lean) fold a two-sided tape onto two tracks and load a finite input before the simulation. [ClockFinite](lean/CodeCompletion/ClockFinite.lean) and [ClockTable](lean/CodeCompletion/ClockTable.lean) give the Boolean table, its semantics, and singleton masks for halting runs. |
-| §2 | [Rectangles](lean/CodeCompletion/Rectangles.lean) proves the exact-one encoding of truth tables, the private-signal filling criterion and incidence separation. [Grid](lean/CodeCompletion/Grid.lean) proves that a pinned rigid pair forces the other entries to vanish. [Observations](lean/CodeCompletion/Observations.lean) lifts the observations to common periods and proves the convolution identities. |
-| §§3–4 | [Encoding](lean/CodeCompletion/Encoding.lean) and [Compiler](lean/CodeCompletion/Compiler.lean) spell numbered paths with the three binary guards. [Reading](lean/CodeCompletion/Reading.lean), [ReadingProbes](lean/CodeCompletion/ReadingProbes.lean) and [ReadingSplice](lean/CodeCompletion/ReadingSplice.lean) treat alignment, probes, contacts, phase exclusions and orders. [ReadingTests](lean/CodeCompletion/ReadingTests.lean), [ReadingRectangle](lean/CodeCompletion/ReadingRectangle.lean) and [Grid](lean/CodeCompletion/Grid.lean) derive the simultaneous integer-indexed equations from explicit local tests. |
-| §5 | [Lift](lean/CodeCompletion/Lift.lean) gives finite positive completion from path positivity and two rank inequalities. [LiftEncoding](lean/CodeCompletion/LiftEncoding.lean) adds isolated edges before prefix substitution. |
-| §§6–10 | [LiftRoutes](lean/CodeCompletion/LiftRoutes.lean) proves uniqueness in cycle coordinates and the marker delay formulas. [LiftCycle](lean/CodeCompletion/LiftCycle.lean) derives the polynomial identity under an explicit representation hypothesis. [LiftLabels](lean/CodeCompletion/LiftLabels.lean) verifies inequalities for the specified endpoint classes. |
-
-[ReadingGraphWords](lean/CodeCompletion/ReadingGraphWords.lean) proves that
-the prescribed words form a finite set and derives the tests from membership
-in a finite maximal code. In [MainTheorem](lean/CodeCompletion/MainTheorem.lean),
-`Diagram.solves_of_completion` therefore has no separate hypothesis about
-possible cuts in a completion.
-
-[Channels](lean/CodeCompletion/Channels.lean) turns paired observations
-and selector equations into a solution of the machine table.
-[Special](lean/CodeCompletion/Special.lean) and
-[Slices](lean/CodeCompletion/Slices.lean) convert a periodic Boolean filling
-into the translated equations used in the central construction.
-[LiftCentralRows](lean/CodeCompletion/LiftCentralRows.lean) and
-[LiftCentralVisibility](lean/CodeCompletion/LiftCentralVisibility.lean)
-prove the row and visibility calculations under the stated indexing and cost
-conditions. [Attachments](lean/CodeCompletion/Attachments.lean) and
-[LiftCentralAllocation](lean/CodeCompletion/LiftCentralAllocation.lean)
-supply the transfer identities and the pointwise allocation bounds.
+| Opening reduction | [Promise](lean/CodeCompletion/Promise.lean) proves the finite residual test and computability of unique decipherability. [Alphabet](lean/CodeCompletion/Alphabet.lean) transfers finite completion under an injective change of alphabet when one singleton letter is prescribed. |
+| §1, masked arrows | [ClockMasks](lean/CodeCompletion/ClockMasks.lean) constructs an isometry by matching Gram matrices and reflecting vectors. [Clock](lean/CodeCompletion/Clock.lean) synchronizes the marked components. [ClockRun](lean/CodeCompletion/ClockRun.lean) and [ClockRealization](lean/CodeCompletion/ClockRealization.lean) relate the array constraints to actual runs. |
+| §1, machine | [ClockMachine](lean/CodeCompletion/ClockMachine.lean) and [ClockProgram](lean/CodeCompletion/ClockProgram.lean) fold a two-sided tape onto two tracks and load a finite input. [ClockTable](lean/CodeCompletion/ClockTable.lean) and [ClockEffectiveSolver](lean/CodeCompletion/ClockEffectiveSolver.lean) give the Boolean table, finite instructions and singleton masks. |
+| §2, equations | [ClockLinks](lean/CodeCompletion/ClockLinks.lean), [PanelsScheme](lean/CodeCompletion/PanelsScheme.lean) and [PanelsSound](lean/CodeCompletion/PanelsSound.lean) implement observations, complements, selectors and rigid exclusions. [Channels](lean/CodeCompletion/Channels.lean) and [Observations](lean/CodeCompletion/Observations.lean) recover both common convolution operators. |
+| §2, filling | [ClockLinksPrivate](lean/CodeCompletion/ClockLinksPrivate.lean) fills the principal intersections. [PanelsAuxiliary](lean/CodeCompletion/PanelsAuxiliary.lean) treats the auxiliary intersections and proves periodicity. [Replicate](lean/CodeCompletion/Replicate.lean) proves both directions of removal of unused signals and duplication. |
+| §§3–4 | [ReplicateOrder](lean/CodeCompletion/ReplicateOrder.lean) and [ReplicatePlan](lean/CodeCompletion/ReplicatePlan.lean) construct the ordered cycles and numbered paths. [ReadingGraphWords](lean/CodeCompletion/ReadingGraphWords.lean) derives all window tests from the prescribed words. [Grid](lean/CodeCompletion/Grid.lean) extracts the simultaneous equations. |
+| §5 | [Lift](lean/CodeCompletion/Lift.lean) proves the lifting lemma from path positivity and two rank inequalities. [LiftEncoding](lean/CodeCompletion/LiftEncoding.lean) adds isolated edges before prefix substitution. |
+| §6 | [LiftConcrete](lean/CodeCompletion/LiftConcrete.lean) proves the correspondence of cuts of edge lists with cycle coordinates and the exact support of the turn polynomial. [LiftConcreteLayout](lean/CodeCompletion/LiftConcreteLayout.lean) transfers the identity to injective edge labels. |
+| §7 | [Slices](lean/CodeCompletion/Slices.lean) supplies the central equations. [LiftCentralRows](lean/CodeCompletion/LiftCentralRows.lean) and [LiftCentralVisibility](lean/CodeCompletion/LiftCentralVisibility.lean) give deficits, stabilization and the correction theorem under the specified indexing and cost hypotheses. |
+| §§8–10 | [LiftTransferBridge](lean/CodeCompletion/LiftTransferBridge.lean), [LiftTransferPaths](lean/CodeCompletion/LiftTransferPaths.lean) and [LiftTransferFinite](lean/CodeCompletion/LiftTransferFinite.lean) give the transfer identities, simultaneous allocations, finite bounds and coefficient calculations for the specified profiles. [LiftLabels](lean/CodeCompletion/LiftLabels.lean) checks both inequalities for classified defects. |
 
 ## Remaining construction
 
-The theorem `statement_of_diagrams` displays the outstanding work as hypotheses.
-One family of diagrams must meet **all four** conditions simultaneously.
+The theorem `statement_of_diagrams` requires a single family of realizations
+satisfying **both** of the following properties.
 
-1. Construct the graphs and prescribed paths for each input. A `Diagram`
-   includes the phases, labels and proof that its plan contains every required
-   word. Prove computability of the graph size and list of numbered paths.
-2. Prove `Decode` by implementing all incidences and obtaining the selector
-   equations and pairs of observations from any grid solution.
-3. Prove `Fill` by placing the observations, bits and corrections throughout
-   that same grid for the singleton-mask solution.
-4. Prove `Build` by constructing finite path factors from the periodic
-   central rectangle. This includes the edge-word interpretation of cycle
-   coordinates, assembly of the central and transfer terms on longer paths,
-   membership of the prescribed generators and classification of every defect.
+1. Prove `effective` for the chosen family. The finite existence proof uses
+   arbitrary enumerations. A uniform algorithm must pass from the computed
+   incidences to the ordered phases, probes, edge numbers and list of
+   prescribed paths. [Compiler](lean/CodeCompletion/Compiler.lean) already
+   proves primitive recursiveness of the last binary spelling step.
+2. Prove `Diagram.Build` for the same family. The global finite path sets
+   must realize the cycle and connector calculations simultaneously. This
+   includes identifying the visibility and exit profiles in the graph word
+   convolutions, proving positivity for all composable paths, locating every
+   prescribed generator in the positive support and classifying all defects.
+
+`Realization.completion_iff` depends on the second property alone. Neither
+of these properties is supplied by the existence of a finite realization
+for each input.
 
 ## Verification
 

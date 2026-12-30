@@ -1,7 +1,7 @@
 module
 
-public import CodeCompletion.ClockTable
-public import CodeCompletion.Compiler
+public import CodeCompletion.PanelsComplete
+public import CodeCompletion.ReplicateOrder
 public import CodeCompletion.Slices
 public import CodeCompletion.ReadingGraphWords
 public import CodeCompletion.LiftEncoding
@@ -94,20 +94,6 @@ theorem solves_of_completion (hc : Completable d.plan.words) :
   exact Reading.Graph.solves_of_required d.labels d.labels' (x := d.central) hm
     (Finset.finite_toSet M) guard (fun w hw => sub w (d.required w hw))
 
-/-- An arbitrary solution of the signal equations must decode to the
-masked system for the input. -/
-def Decode (m : ℕ) : Prop :=
-  ∀ D : Grid.Data d.A d.B, D.Solves d.pins →
-    ∃ (i j : ℕ) (_ : NeZero i) (_ : NeZero j), Nonempty (Grid.Readout D (inputTable m) i j)
-
-/-- The converse direction only uses the singleton-mask realization. -/
-def Fill (m : ℕ) : Prop :=
-  ∀ (n : ℕ) [NeZero n], 2 ≤ n →
-    ∀ W : Post.Solution (Fin n) (Fin n) (inputTable m),
-      W.X = Masks.singletons 1 → W.Y = Masks.singletons 1 →
-      W.u 1 = true → W.v 1 = true →
-      ∃ P : Grid.Physical d.A d.B n, P.Exact d.pins
-
 /-- The local factors are needed only on the original edge alphabet.
 The conditions are coefficient inequalities on composable paths, plus
 the two label inequalities for the missing prefixes and suffixes. -/
@@ -158,31 +144,100 @@ def toCentral {n : ℕ} [NeZero n] {P : Grid.Physical d.A d.B n} (hp : P.Exact d
 def Build : Prop :=
   ∀ n : ℕ, 2 ≤ n → d.Central n → Nonempty d.Factors
 
-theorem necessary {m : ℕ} (hd : d.Decode m)
-    (hc : Completable d.plan.words) : Halts m := by
-  obtain ⟨D,hD⟩ := d.solves_of_completion hc
-  obtain ⟨i,j,hi,hj,⟨W⟩⟩ := hd D hD
-  exact (Post.table_iff_halts machine (Universal.input m)).mp W.satisfiable
-
-theorem sufficient {m : ℕ} (hf : d.Fill m) (hb : d.Build)
-    (h : Halts m) : Completable d.plan.words := by
-  obtain ⟨n,hn,le,W,ax,ay,u,v⟩ :=
-    Post.special_of_halts (M := machine) (w := Universal.input m) h
-  obtain ⟨P,hP⟩ := hf n le W ax ay u v
-  exact d.complete_of_factors (hb n le (d.toCentral hP)).some
-
 end Diagram
+
+open Clock.Post.Effective
+
+/-- The order on each of the four cycles and the numbering of the
+edges are left free. The two axes and the pins are completely fixed by
+the instructions. -/
+structure Realization (e : Instructions) where
+  plan : Plan
+  left : Reading.Graph.Layout (Links.A e)
+  right : Reading.Graph.Layout (Links.B e)
+  central : List Bool
+  prescriptions : ∀ w, w ∈ plan.words ↔
+    w = [true] ∨ w = [false,false] ∨ w = false :: List.replicate (plan.size+1) true ∨
+    Reading.Graph.Required left.labels right.labels central (Links.origin e) w
+
+namespace Realization
+variable {e : Instructions} (F : Realization e)
+
+def diagram : Diagram where
+  plan := F.plan
+  I := Links.AxisI e
+  J := Links.AxisJ e
+  H := Links.AxisH e
+  G := Links.AxisG e
+  rows := inferInstance
+  cols := inferInstance
+  leftSignals := inferInstance
+  rightSignals := inferInstance
+  A := Links.A e
+  B := Links.B e
+  pins := Links.origin e
+  V := Reading.Graph.Copy (Links.A e)
+  U := Reading.Graph.Copy (Links.B e)
+  leftCopies := inferInstance
+  rightCopies := inferInstance
+  left := F.left.side
+  right := F.right.side
+  labels := F.left.labels
+  labels' := F.right.labels
+  central := F.central
+  required w h := (F.prescriptions w).mpr (.inr (.inr (.inr h)))
+
+/-- There is no assumption about decoding a completion. -/
+theorem necessary (h : Completable F.plan.words) : Solvable e := by
+  obtain ⟨P,hP⟩ := F.diagram.solves_of_completion h
+  exact Links.sound (e := e) P hP
+
+open Grid.Replicate Grid.Replicate.Ordered
+
+/-- Each list of instructions admits precisely the prescribed generators
+and the three guards, using the specified block order on all four cycles.
+This proof does not give a computability theorem for the family. -/
+theorem exists_graph (e : Instructions) : Nonempty (Realization e) := by
+  obtain ⟨s,t,P,hsize,words,_⟩ :=
+    ordered_plan (Links.scheme e).leftAxis (Links.scheme e).rightAxis
+      ((Links.scheme e).prescribed Links.required)
+  exact ⟨⟨P,arrangedLayout (Links.scheme e).leftAxis (fun r => t (.inl r)) true,
+    arrangedLayout (Links.scheme e).rightAxis (fun r => t (.inr (.inl r))) false,
+    Reading.edge false true ((t (.inr (.inr ()))).val + 1),
+    fun w => by rw [hsize]; exact words w⟩⟩
+
+theorem halts_of_completion {m : ℕ} (R : Realization (instructions m))
+    (h : Completable R.plan.words) : Halts m :=
+  (instructions_iff m).mp (R.necessary h)
+
+/-- The order-independent grid construction supplies the central
+equations of the converse, with all prescribed bit origins. -/
+theorem sufficient {m : ℕ} (R : Realization (instructions m))
+    (hb : R.diagram.Build) (h : Halts m) : Completable R.plan.words := by
+  obtain ⟨n,hn,le,P,hP⟩ := Links.special_of_halts h
+  exact R.diagram.complete_of_factors (hb n le (R.diagram.toCentral hP)).some
+
+theorem completion_iff {m : ℕ} (R : Realization (instructions m))
+    (hb : R.diagram.Build) : Completable R.plan.words ↔ Halts m :=
+  ⟨R.halts_of_completion, R.sufficient hb⟩
+
+end Realization
 
 /-- Conditional reduction. All construction obligations are explicit.
 The conclusion includes the code promise and every finite alphabet of
 cardinality at least two. -/
-theorem statement_of_diagrams (d : ℕ → Diagram)
+theorem statement_of_diagrams (d : ∀ m, Realization (instructions m))
     (effective : Computable fun m => (d m).plan.description)
-    (decode : ∀ m, (d m).Decode m)
-    (fill : ∀ m, (d m).Fill m)
-    (build : ∀ m, (d m).Build) : Statement :=
+    (build : ∀ m, (d m).diagram.Build) : Statement :=
   statement_of_binary (Plan.effective (P := fun m => (d m).plan) effective)
-    (fun _ => one_mem _) (fun m => (d m).necessary (decode m))
-    (fun m => (d m).sufficient (fill m) (build m))
+    (fun _ => one_mem _) (fun m => (d m).halts_of_completion)
+    (fun m => (d m).sufficient (build m))
+
+/-- The entire machine and equation compilation is primitive recursive.
+The remaining effective operation is the production of numbered paths. -/
+theorem statement_of_compiler (d : ∀ e : Instructions, Realization e)
+    (effective : Computable fun e => (d e).plan.description)
+    (build : ∀ m, (d (instructions m)).diagram.Build) : Statement :=
+  statement_of_diagrams (fun m => d (instructions m)) (effective.comp instructions_prim.to_comp) build
 
 end CodeCompletion
