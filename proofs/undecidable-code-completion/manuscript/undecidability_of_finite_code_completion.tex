@@ -1,0 +1,1183 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=24mm,bottom=24mm,headheight=22.5pt,headsep=7mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools,booktabs,xcolor,fancyhdr,titlesec,enumitem}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=.88]{helvet}
+\usepackage[final]{microtype}
+\usepackage[unicode,hidelinks,bookmarksopen=true,pdfauthor={Astra 6.3},pdftitle={Undecidability of inclusion in a finite maximal code}]{hyperref}
+\definecolor{ink}{HTML}{123249}
+\definecolor{accent}{HTML}{176059}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Inclusion in a finite maximal code}
+\fancyhead[R]{\small\sffamily\color{accent}\nouppercase{\leftmark}}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\renewcommand\headrule{\hbox to\headwidth{\color{accent!45}\leaders\hrule height .4pt\hfill}}
+\fancyfoot[C]{\sffamily\small\color{ink}\thepage}
+\titleformat{\section}{\color{ink}\sffamily\bfseries\Large}{\color{accent}\thesection}{.75em}{}
+\titlespacing*{\section}{0pt}{11pt plus 3pt minus 3pt}{6pt}
+\titleformat{\subsection}{\color{accent}\sffamily\bfseries\large}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{9pt plus 2pt minus 2pt}{4pt}
+\setlist{nosep,leftmargin=1.6em,topsep=3pt,itemsep=2.2pt}
+\setlength\parindent{1em}
+\setlength\parskip{1.7pt plus .6pt minus .4pt}
+\setlength\emergencystretch{1.4em}
+\setlength\tabcolsep{5pt}
+\renewcommand\arraystretch{1.10}
+\widowpenalty=10000 \clubpenalty=10000
+\raggedbottom
+\newcommand{\lead}[1]{\par\smallskip\noindent\textbf{\color{ink}#1.}\enspace\ignorespaces}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\av}{\mathbb E}
+\newcommand{\one}{\mathbf1}
+\newcommand{\T}{\mathcal T}
+\newcommand{\So}{\mathcal S}
+\newcommand{\V}{\mathcal V}
+\newcommand{\A}{\mathcal A}
+\newcommand{\X}{\mathcal X}
+\newcommand{\Om}{\Omega}
+\newcommand{\rk}{\mathsf r}
+\newcommand{\tk}{\mathsf t}
+\newcommand{\rev}{\operatorname{rev}}
+\newcommand{\pr}[1]{\operatorname{Pref}_{<}(#1)}
+\newcommand{\arc}[3]{[#1,#2]_{#3}}
+\newcommand{\mast}{\mathcal M}
+\newcommand{\siG}{\mathcal H}
+\newcommand{\pd}{\widehat P}
+\newcommand{\qd}{\widehat Q}
+\newcommand{\kd}{\widehat K}
+\newcommand{\tp}{\mathsf T}
+\newcommand{\OO}{\mathsf O}
+\newcommand{\CC}{\mathsf C}
+\newcommand{\RR}{\mathsf R}
+\newcommand{\FF}{\mathsf F}
+\newcommand{\NN}{\mathsf N}
+\newcommand{\bit}[1]{[\,#1\,]}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\color{ink}\sffamily\bfseries\fontsize{21}{24}\selectfont
+Undecidability of inclusion\\[2pt]in a finite maximal code\par}
+\vspace{4pt}
+\noindent{\small\sffamily\color{ink}\textbf{Author}\enspace Astra 6.3\hfill
+\textbf{Supervisor}\enspace Christophe Cordero\hfill
+\textbf{Discovery}\enspace 30 December 2026\par}
+\vspace{5pt}
+{\color{accent}\hrule height .85pt}
+\vspace{6pt}
+\noindent A \emph{code} over a finite alphabet $\Sigma$ is a set $M\subseteq\Sigma^+$ such that each
+word in $M^*$ has a unique factorization into members of $M$. A \emph{cut} is a boundary
+of such a factorization, including either end. A code is \emph{maximal} if no code over
+$\Sigma$ properly contains it.
+
+\lead{Theorem}
+\emph{For every fixed finite alphabet $\Sigma$ with at least two letters, no algorithm
+decides, given a finite code $X\subseteq\Sigma^+$, whether there exists a finite maximal
+code $M$ over $\Sigma$ with $X\subseteq M$.}
+
+\lead{Proof}
+We reduce blank-tape halting for deterministic Turing machines on a one-sided tape
+with a tagged leftmost cell. The head starts there and never moves past the left end. A blank-tape decider would decide halting on any input by adding states to write it and return there. On a machine description $e$ one could then decide if machine $e$ halts
+on $e$, loop if it does, and halt otherwise. Running this procedure on its own
+description contradicts either answer. Here algorithms are Turing procedures.
+The compilation just used is an effective operation on finite transition tables,
+which may be encoded by lists of integers with separators. Such lists can be copied
+and edited on one tape by marking successive entries and shifting a finite suffix
+whenever more space is needed.
+
+For a machine we shall construct a finite set $X$ of nonempty words. A finite maximal
+code containing $X$ will force a halting computation. Conversely a halting computation
+will give a finite maximal code containing every word of $X$ as a generator.
+This suffices even for a decision procedure promised a code as input. Indeed, the
+code property is decidable. Draw one circuit spelling each distinct word, with only
+their base vertex shared. Follow two paths from the base, matching letters, and keep
+one bit recording whether different edges have ever been used at the same step.
+Two different factorizations exist exactly when the pair of base vertices is reachable
+with this bit set, a finite graph search. If the test fails, no code can contain $X$.
+
+\section{A finite computation from unknown shifts}
+We first construct a finite system on binary arrays on $I\times J$, where $I,J$ are
+finite cyclic groups of unknown orders. We allow pointwise Boolean relations,
+two nonzero arrays $u(x),v(y)$ depending on just the indicated coordinate, and
+horizontal or vertical arrows between arrays. A horizontal arrow $H\to H'$ means
+\[
+  H=A_1*D,\qquad H'=A_2*D,\qquad
+  (A*D)(x,y)=\sum_{c\in I}A(c)D(x-c,y).
+\]
+The two nonnegative masks $A_1,A_2$ are shared by all horizontal arrows. The real
+array $D$ is specific to the arrow. Vertical arrows use a separate common pair
+$B_1,B_2$ on $J$. We shall force halting even with this freedom. If the machine
+halts, singletons $\{1\},\{2\}$ as masks (identified with their indicators) will
+suffice on two equal cycles of length at least two.
+
+\lead{Isometries}
+In each direction include $\one\to\one$. For every arrow $H\to H'$ in the
+specification, including the constant one, append one further arrow $H'\to H''$
+to a fresh binary array. The constant arrow shows by summation that the two
+mask sums are equal and positive. Hence on each horizontal line the three
+vectors have equal sums and, being binary, equal squared norms.
+
+Write $A,B$ for the two convolution operators in one direction, and use the
+ordinary dot product. Their adjoints replace each translation by its inverse,
+so all four operators commute. For each line of an original arrow and its
+continuation write $H=Af$, $H'=Bf=Ag$, $H''=Bg$. Commutation gives
+$\|A^*f\|=\|Af\|$ and $\|B^*g\|=\|Bg\|$. Also
+$\langle B^*g,A^*f\rangle=\langle Ag,Bf\rangle$. Thus
+\[
+  \|B^*g-A^*f\|^2=\|H''\|^2-2\|H'\|^2+\|H\|^2=0.
+\]
+For any two such lines $i,j$, including lines of different arrows,
+\[
+ \langle Af_i,Af_j\rangle
+ =\langle f_i,AA^*f_j\rangle
+ =\langle f_i,AB^*g_j\rangle
+ =\langle Bf_i,Ag_j\rangle=\langle Bf_i,Bf_j\rangle .
+\]
+One orthogonal map therefore sends all $Af_i$ to their prescribed $Bf_i$.
+Indeed, start with the identity and match the vectors in turn. If the current
+image $p$ differs from its target $q$, reflect across $(p-q)^\perp$ by subtracting
+$2\langle z,p-q\rangle(p-q)/\|p-q\|^2$ from each vector $z$. This negates only
+the normal component, sends $p$ to $q$ by equality of norms and fixes earlier
+targets by the dot product identities. In particular the resulting map fixes
+constants. Denote the two maps by $T,S$ and their coordinate actions by
+$\T,\So$. An incoming arrow thus supplies an inverse shift.
+
+\lead{The clock}
+Introduce binary arrays $E,L$. Require
+\begin{equation}\label{clock}
+ \T\So E=E,\qquad
+ \So L-L=E-\So v,\qquad
+ \T L-L=\T u-\T E,
+\end{equation}
+and $E(x,y)=u(x)v(y)$ whenever either factor is one. Each displayed shift is
+specified by an arrow to a binary array, including the intermediate shift in
+$\T\So E$ and the separate shift $E'=\T E$. The equalities are pointwise relations.
+Put $B=\So E$, so $\T B=E$. Summing the second identity over $y$
+and the third over $x$ shows that every row of $E$ has the sum of $v$ and
+every column has the sum of $u$. This also holds for $B$, since the maps fix
+constants and preserve dot products.
+
+Set $f_k=T^ku$, $g_k=S^kv$ for $k\ge0$. We claim that they are nonzero indicators
+and that every row of $E$ selected by $f_k$ equals $g_k$, and every column
+selected by $g_k$ equals $f_k$. This holds at zero by the marked values.
+For the induction step the selected rows of $B$ equal $g_{k+1}$, hence this
+is a binary vector with positive sum. Each column of $B$ it selects dominates
+$f_k$ and has the same sum, so equals $f_k$. Applying $T$ gives the corresponding
+columns of $E$, all equal to $f_{k+1}$. This too is a nonzero indicator. Every
+row of $E$ it selects dominates $g_{k+1}$ and again equality follows by summing.
+
+There are only finitely many indicator pairs and the maps are invertible. Let
+$h>0$ be the first return to $(u,v)$. Over one period the supports on each
+side are pairwise disjoint, since one common point identifies the opposite
+indicator by its row or column, and hence both indicators. If a column $y$
+were missed, pairing the last equation of \eqref{clock} with $f_{k+1}$ gives
+\[
+ \langle f_k,L(\cdot,y)\rangle-\langle f_{k+1},L(\cdot,y)\rangle
+ =\langle f_k,u-E(\cdot,y)\rangle=\langle f_k,u\rangle .
+\]
+Summing over a period is impossible, since the right side is nonnegative
+and positive at zero. Thus every column is covered, and so is every row
+since it has positive sum. Label the supports of $f_k,g_k$ by $-k$ in
+$\Z/h\Z$. The resulting partitions satisfy
+\begin{equation}\label{parts}
+ E|_{I_a\times J_b}=\bit{a=b},\qquad
+ T\one_{I_a}=\one_{I_{a-1}},\qquad S\one_{J_b}=\one_{J_{b-1}} .
+\end{equation}
+Brackets around a condition denote its indicator.
+
+\lead{The computation}
+Use a finite tuple of bits $H$ for the tape symbol (including its end tag) and an optional head carrying its state. Allow only valid tuples and
+specify $\T^{-1}H,\T H,\So H$ by arrows. At $v=1$ require blanks, with the tag and initial head precisely at $u=1$. The endpoints are indicated by $u$ and $\T u$.
+At $\So v=0$ require $\So H$ to encode the next contents. This is a finite relation on
+the cell and its two neighbors. Ignore neighbors across an endpoint, forbid
+moves out of the segment, write only at the head, preserve the tag, and put the new state at the
+destination of the move. Leave all other cells without a head. Forbid conflicting incoming states. Freeze a halted configuration, retaining its head.
+At $\So v=1$ require every head to be halted and omit the update.
+
+Indeed on $J_0$ all configurations coincide and are constant on the $I_a$.
+If this holds on $J_b$ with $b<h-1$, \eqref{parts} supplies the true neighbors,
+so the update fixes each bit of $\So H$ on each $I_a\times J_b$. For each $x$,
+its average over $J_b$ equals that of $H$ over $J_{b+1}$ because
+$S^{-1}\one_{J_b}=\one_{J_{b+1}}$. A binary average equal to zero or one fixes
+every bit in it. Induction therefore gives the actual computation, with one head,
+through time $h-1$, where it must have halted.
+
+\lead{Realization by shifts}
+If the machine halts, choose $n\ge2$ larger than both the halting time and the maximum
+visited cell index. On two copies of $\Z/n\Z$ use the physical coordinates $x,y$
+and the indices $a=1-x,\ b=1-y$ represented in $\{0,\ldots,n-1\}$. Take
+$u=\bit{a=0},\ v=\bit{b=0},\ E=\bit{a=b},\ L=\bit{a<b}$. The masks
+$\{1\},\{2\}$ read $H(x,y),H(x-1,y)$ by taking $D(r,s)=H(1+r,s)$ horizontally,
+and likewise vertically. They advance the corresponding index. Advancing $b$
+changes $L$ by $\bit{a=b}-\bit{b=n-1}$, and advancing $a$ changes it by
+$\bit{a=n-1}-\bit{a+1\equiv b\pmod n}$. This proves \eqref{clock} also at wraparound.
+The frozen computation and one more shift for each appended arrow finish this solution.
+
+\section{Equations on rectangles}
+The finite data consist of rows $i$ and columns $j$ exposing sets $H_i,G_j$ of
+left and right \emph{signals}. Each incidence has a variant $\eta_{ih}$ or
+$\eta'_{jg}$ in $\{1,2\}$. Each signal has an unknown positive order $n_h$ or
+$n'_g$. A signal declared \emph{rigid} has order one and uses only variant one.
+For each used variant take nonempty masks $A_{h,s}\subseteq\Z/n_h\Z$ and
+$B_{g,t}\subseteq\Z/n'_g\Z$. For each pair of signals take a binary matrix
+$F_{hg}$ on the corresponding product of cycles. Some entries $F_{hg}(0,0)$
+may be prescribed to be one. With all indices read periodically, require
+\begin{equation}\label{rect}
+ \sum_{h\in H_i,\,g\in G_j}W_{hg}^{\eta_{ih},\eta'_{jg}}(k,l)=1,\qquad
+ W_{hg}^{s,t}(k,l)=\sum_{c\in A_{h,s},\,d\in B_{g,t}}F_{hg}(k-c,l-d)
+ \tag{R}
+\end{equation}
+for every $i,j$ and all integers $k,l$. Every exposed term is binary.
+A prescribed pair of rigid signals fills a rectangle containing it, forcing all
+other matrices there to vanish identically. Any nonzero entry would contribute at some translate since both masks are nonempty.
+
+We construct data so that any solution forces halting. In the converse direction
+we need only a \emph{special solution}, in which all nonrigid orders equal one
+common $n\ge2$ and every mask consists of its variant index reduced modulo its order.
+
+\lead{Representing the arrays}
+Use one common left signal for all horizontal arrows and a separate right
+signal for each such arrow. Its two observations $W^{1,1},W^{2,1}$ represent the
+two ends. They are convolutions by the same two horizontal masks applied to
+the matrix already summed over the right mask. For vertical arrows use a
+disjoint block with one common right signal and separate left signals, reading
+$W^{1,1},W^{1,2}$. Give $u,v$ separate pairs at variant one, rigid on the
+irrelevant coordinate, with the origin prescribed. Thus both arrays are nonzero.
+All observations live on two common cycles by taking the least common multiple
+of the orders on each side. Extend functions periodically, lifting a mask by just
+one representative of each of its elements. This preserves the convolutions.
+
+For each observation $W$ use a fresh bit $Z_W$ and an equation $W+Z_W=1$.
+Write all pointwise relations, including agreement of occurrences of the same
+array, using $1-Z_W$ in place of $W$. Every finite Boolean relation on distinct
+bits is expressible by sums of distinct bits equal to one. Introduce a fresh bit
+for each allowed assignment, require their sum to be one, and require each
+argument plus the sum of assignment bits in which it is zero to equal one.
+Exactly the chosen assignment is enforced. An empty list gives the impossible empty sum.
+Represent each remaining bit by the base observation of its own fresh pair of signals, neither signal used for any other bit. Call these the ordinary bits.
+
+\lead{Forcing the equations}
+For each sum take a principal row and column of the same index, exposing both
+signals of each term with the required variants. Add four private signals to
+each row and each column, two of each of two colors. All signals have free order unless declared rigid. Use variant one unless otherwise specified. In each diagonal rectangle forbid
+every pair except its terms. No required pair is forbidden elsewhere. A sum
+with an observation has just this observation and its own complement bit,
+and the two signals for an ordinary bit always occur together in the principal sums.
+
+For each forbidden pair $(h_z,g_z)$ add an auxiliary row and column
+\[
+ \{h_z,\xi_z,\rho_z\},\qquad \{g_z,\xi'_z,\chi_z\},
+\]
+all in variant one, with four fresh signals. Make $\rho_z,\chi_z$ rigid and
+prescribe their joint origin. This forces the forbidden pair to vanish by
+\eqref{rect}. Thus the diagonal equations recover the required system.
+
+\lead{Filling all intersections}
+For a halting computation take the special orders and masks. To give a pair
+the base observation $H$, set $F(r,s)=H(1+r,1+s)$, suppressing irrelevant
+coordinates. Variant two decreases the respective physical coordinate by one.
+This realizes all arrows and the two prescribed origins, since $u(1)=v(1)=1$.
+Fill the bit pairs and rigid test pairs as specified, leaving the rest zero for now.
+
+In any principal intersection the partial sum is at most one. Between distinct
+observation equations only a single observation pair can contribute. In all
+other off-diagonal intersections only shared ordinary bits can contribute and
+are part of a single satisfied sum. Each diagonal is already exact. Complete
+each intersection by its pointwise complement on one private row and column
+pair belonging to that intersection. Every such filler can realize an arbitrary
+binary array on the two full cycles.
+
+
+Against a principal column $j$, the only possible contributions in auxiliary row $z$ are through $h_z$, and their sum is at most one. Indeed the column exposes at most one
+observation signal on its side, a bit has only its own partner, and a private signal has at most one filler there. Put the complement at $(\xi_z,\tau)$,
+where $\tau$ is private to $j$, different from $g_z$, and of the same color
+as $h_z$ if the latter is private. Dually, against auxiliary column $w$ use
+$(\sigma,\xi'_w)$ with $\sigma$ private to the principal row, different from
+$h_w$, and of color opposite to $g_w$ if the latter is private. Two choices
+per color suffice.
+
+At $(z,w)$ at most one of these two corrections can appear, since both would
+require the colors of $h_z,g_w$ to agree and disagree. Any correction present
+complements a sum containing $(h_z,g_w)$ with the very same variants, because
+the shared private signal has variant one. On $z=w$ both corrections were
+excluded and the forbidden pair is zero, leaving the rigid pair alone.
+Thus each remaining sum is at most one. Fill its complement at $(\xi_z,\xi'_w)$,
+which occurs nowhere else.
+
+\lead{Separating incidences}
+Discard unused signals. Replace each signal by two copies, and each row or
+column by all independent choices of one copy per exposed signal, retaining
+variants and rigidity. Prescribe each required origin on all four pairs of copies.
+One can duplicate a solution, or restrict to the first copies to recover a solution.
+Writing $I_h=\{i:h\in H_i\}$ and $I_{h,s}=\{i\in I_h:\eta_{ih}=s\}$, we now have
+\begin{equation}\label{sep}
+ I_{h,s}\not\subseteq I_f \qquad(f\ne h,\ I_{h,s}\ne\varnothing)
+\end{equation}
+and the dual condition on the right. Indeed the other copy of the same signal
+is absent, and for a different signal one can avoid a specified copy.
+
+\section{The prescribed words}
+First use a distinct letter for each edge of a finite directed graph. Its core is
+four disjoint directed cycles joined at their origins by three edges
+\[
+  0_p\xrightarrow{\,y\,}0_t\xrightarrow{\,x\,}0_{t'}\xrightarrow{\,y'\,}0_{p'} .
+\]
+Read locally along the graph on the left and backwards on the right, reversing
+right words to recover the global direction. Use primes and indices $j,g$ on
+the right. Cycle vertices are \emph{phases}. Write $\arc uvk$ for the shortest
+local arc from $u$ to $v$ plus $k\ge0$ turns, $u[k]=\arc u0k$ and $u=u[0]$
+in words. A cycle name denotes one turn at its origin, globally unless specified.
+
+\lead{Phase lists}
+After the origin of $t$, use these consecutive blocks. The orders describe the construction from a special solution. Only rigid orders are imposed.
+\[
+\begin{array}{lll}
+\toprule
+\text{Block}&\text{Indices}&\text{Orders}\\
+\midrule
+ h,\delta_h &\text{each ordinary left signal}& n_h,n\\
+ \beta_i,f_i &\text{each row}&1,1\\
+ c_i,a_i,z_i,b_i,m_i &\text{each row}&1,1,1,n,n\\
+\bottomrule
+\end{array}
+\]
+The origin has order $n$. On $t'$ move the $\beta'_j,f'_j$ blocks after the
+five-phase blocks. Fix any order within a family of blocks. Declare
+$c_i,a_i,z_i,\beta_i,f_i$ and the rigid ordinary signals rigid on each side.
+Call $\beta_i$ a control signal incident only to $i$, and put $\delta_{\beta_i}=f_i$.
+The \emph{masters} are the origin, $m_i,c_i$ and all $\delta$ phases.
+
+On the outer cycle $p$ use the same blocks, all rigid, with all signal blocks
+(including controls) \emph{after} the five-phase blocks. Replace $h,\delta_h$ by
+one block $\sigma,\delta_\sigma$ per used variant, where $\sigma=h_s$ is incident
+precisely to $I_{h,s}$. Use the same rule on $p'$. The projection $\pi:p\to t$
+on phases forgets variants. Give a copy $h_s$ and its master delay $s$, and
+$\beta_i,f_i$ delay one on the left and zero on the right. Every other outer
+phase has delay zero. Denote these delays by $\alpha_r$.
+
+\lead{Rows of phases}
+Use the following table on each cycle, with the appropriate signals and
+incidences there. The second column lists starts with the indicated row, and
+the third gives its support. Here $h$ ranges over ordinary signals on that cycle.
+\begin{equation}\label{rows}
+\begin{array}{cll}
+\toprule
+\text{Row}&\text{Starts}&\text{Support}\\
+\midrule
+ \OO_i & m_i,a_i & m_i,a_i,\beta_i,\ \text{all ordinary signals incident to }i\\
+ \tp_i & b_i,z_i & m_i,b_i,z_i\\
+ \CC_i & c_i & c_i,a_i\\
+ \FF_i & \beta_i,f_i & \beta_i,f_i\\
+ \RR_h & h,\delta_h & h,\delta_h\\
+ \NN & 0 & 0\\
+\bottomrule
+\end{array}
+\end{equation}
+A \emph{probe} is a set meeting each support once. To form one, include $0$,
+select signals (controls allowed) with disjoint incidence sets, and take precisely
+the masters $\delta$ of unselected signals. In each uncovered ordinary row
+choose $a_i$ or $m_i$. Take $c_i$ exactly when $a_i$ is absent, and choose one
+of $z_i,b_i$ exactly when $m_i$ is absent. These are exactly the probes by
+\eqref{rows}.
+
+Every phase therefore belongs to a probe. For any of the first four rows and
+any phase $w$ outside it, a probe can contain $w$ and a rigid phase of the row.
+In $\OO_i$ choose $a_i$ unless $w=c_i$, when one chooses $\beta_i$.
+In $\tp_i$ choose $z_i$. Both choices are compatible with the rules just given,
+and $\CC_i,\FF_i$ consist of rigid phases. On an inner cycle let $D(h)$ select
+just the signal $h$, all $a_i$ on uncovered rows, and all $z_i$, with the other
+choices forced. It meets $\tp_i,\CC_i,\FF_i$ and every $\OO_i$ with $i\notin I_h$
+in rigid phases.
+
+\lead{Generators}
+Prescribe one turn at every rigid phase. On both sides prescribe the following
+words, reversing the entire local prescriptions on the right.
+\begin{itemize}
+\item For each of the first four outer rows use respectively the start
+$s=m_i,b_i,c_i,\beta_i$. Add a fresh entry edge $U_s$ from a new source to $s$.
+Prescribe $U_s\arc sr0$ for every phase $r$ in that support.
+\item On either cycle, for each probe $D$ add an edge $V_D$ from its origin
+to a new sink. Prescribe $r[0]V_D$ for $r\in D$.
+\item For every outer phase $r$ prescribe the transfer
+$ r[0]\,y\,\arc{0}{\pi(r)}{\alpha_r}$, using the local connector on that side.
+\end{itemize}
+Write $u\times v$ for $u\,x\,\rev(v)$ with $u,v$ local words. For every $i,j$
+prescribe the following nine pairs, suppressing the indices $i,j$ and zero delays.
+\begin{equation}\label{contacts}
+\begin{array}{lll}
+ c\times a' & f\times\beta' & z\times a'\\
+ \beta\times c' & a\times f' & \beta[1]\times z'\\
+ c\times z' & z\times f' & z\times z'
+\end{array}
+\end{equation}
+Also prescribe $h\times g'$ for every required $F_{hg}(0,0)=1$. This completes
+the graph prescriptions. They use no unknown orders.
+
+\lead{Encoding in the given alphabet}
+Choose two distinct letters denoted by $0,1$ in $\Sigma$. Number the graph edges
+$e_1,\ldots,e_q$ and set $\varphi(e_i)=01^i0$, extending by concatenation.
+Form the prefix tree of these words over $\Sigma$, adding a leaf for every missing $\Sigma$-child of each internal vertex. Give each added leaf its own new isolated edge
+from a fresh source to a fresh sink, prescribe that edge alone, and extend
+$\varphi$ by its leaf word. In particular $1,00,01^{q+1}$ are added leaves.
+Let $X$ consist of the images of all prescribed words. The leaf words have
+unique parsing by following the tree to the first leaf and restarting, so $\varphi$ is injective.
+
+
+\section{What any completion forces}
+Let $M$ be any finite maximal code containing $X$. Call a factorization over $M$ a reading. Every word occurs as a factor
+of a product in $M^*$. Otherwise, if $w$ fails to occur, so does $v=0^k1w1^k$
+for $k>|w|+1$. This word has no nonempty proper prefix equal to a suffix.
+Short suffixes of length at most $k$ consist of ones, and $0^k$ occurs only at
+the start. Hence in a product over $M\cup\{v\}$ every occurrence of $v$ must be a
+whole $v$ block, since it cannot overlap one or lie between such blocks.
+The remaining pieces parse uniquely, contradicting maximality. Consequently
+$1^N W1^N\in M^*$ for every $W$ and $N$ greater than the longest generator
+length. In a product containing it there is a cut in each padding run. Keep the
+product between those cuts and supply the remaining ones as singletons.
+
+\lead{Alignment}
+Call a path readable if its image belongs to $M^*$. Suppose the prefix up to
+a position strictly inside $01^i0$ in a run of original edges, preceded by
+$1^N$, can be extended along encoded edges to an edge boundary with a
+factorization using only the initial ones and prescribed whole path words.
+The continuation need only agree up to the proposed cut and finish that edge.
+There can be no cut at that position in \emph{any} reading with this prefix.
+Indeed, keep the prefix reading to the cut and take the stated continuation
+to the boundary of the last original edge. Append $1^{q+1}$. From the cut onward read ones singly,
+the two zeros at each join as $00$, and the final zero with the appended ones
+as $01^{q+1}$. This differs from the aligned factorization followed by singleton
+ones, which cuts just before the appended ones.
+
+Here are all the tests needed. In local notation write
+\[
+  B_s(N,k)= U_s\arc{s}{0_p}{N}\, y\,t^k
+\]
+and use $B'_{s'}$ on the right, with its local cycle direction. Test the following
+paths between two runs of $1^N$, encoding the path first. All displayed long
+parameters can grow independently.
+\begin{align*}
+ & B_{m_i}(N,k)\,V_{D(h)} &&(i\in I_h),\\
+ & \rev\big(B'_{m'_j}(N,l)\,V_{D(g')}\big) &&(g\in G_j),\\
+ & B_{m_i}(N,k)\,x\,\rev\big(B'_{m'_j}(N,l)\big) &&(\text{all }i,j).
+\end{align*}
+Every position inside a cycle edge in these tests has the extension just used.
+For a left cycle, follow the prescribed entry to $a_i$ on $p$, turn there, and
+if needed transfer to $a_i$ on $t$ and turn there.
+
+\newpage
+In the third test continue through $a_i\times f'_j$, then turn at $f'_j$ on $t'$ and, if needed, use
+the reversed transfer to $f'_j$ on $p'$ and turn there. In the second test
+start through $z'_j\in D(g')$ by the reversed probe and proceed through the
+corresponding rigid phases. For any cycle already traversed, the fixed arcs
+cost a bounded number of turns and simple turns supply all excess. In the
+current cycle one may stop at any sufficiently late visit to the chosen phase.
+Thus all interior cycle cuts are aligned. We may work with phases, using
+reversed factorizations on the right. Reversal preserves uniqueness, and every
+original edge image is a palindrome. Thus on the right a local path $w$ is read over $\rev(M)$ exactly when $\varphi(\rev(w))\in M^*$.
+
+\lead{Two consequences of uniqueness}
+We call a cut deep if it lies sufficiently many turns from both ends of a
+cycle segment. All bounds below can be chosen uniformly for the finitely many
+entries, phases and fixed contacts. There are arbitrarily many consecutive
+deep cuts when the segment is long, since generator lengths are bounded.
+
+First, a deep cut after an entry must be in its row on the current cycle.
+If its phase $w$ were outside, extend the prefix to the cut by the prescribed
+$w[0]V_D$ for a probe meeting the row in a rigid $r$ and containing $w$.
+There is another reading. Reach $r$ by the entry on $p$, or by that entry,
+outer turns and the transfer from its preimage in the row if on $t$.
+Use simple turns at $r$ and the probe word from $r$. The long prefix leaves
+enough turns for this reading, which has no cut at the alleged position.
+This argument applies to any aligned prefix ending in such a cut.
+
+Second, at a deep cut $w$ on $t$ one may replace the prefix after the initial padding by any
+entry whose row admits $w$, using singleton padding, the entry, as many outer turns as desired
+and the transfer to $w$. Keep the suffix from the cut unchanged. If this
+new test can be read through a different rigid phase $r$ of the new row for
+all large lengths, with cuts only there in the interior of $t$, this is
+impossible. In fact the retained suffix supplies sufficiently many remaining
+turns, so the rigid reading exists and has no cut at the join. More precisely,
+its first transfer ends at $r$ and its terminal contact starts at $r$,
+with only whole turns at $r$ between them. The join is before that terminal
+contact and is either inside the transfer or at a different phase from $r$.
+
+\lead{Signal orders}
+In the first test every deep cut on $t$ must be $h$. Indeed for $m_i,a_i,\beta_i$
+one can substitute respectively $\tp_i,\CC_i,\FF_i$. For another ordinary signal
+$f$ use an ordinary row incident to $f$ but not $h$, available by \eqref{sep}.
+Each substituted row meets $D(h)$ at a different rigid phase, giving the
+contradiction just proved. Two consecutive deep cuts now give a generator
+$\varphi(\arc h h{n_h})$ for some $n_h>0$. This exponent is unique, since
+two different powers would give two readings at a common multiple. In
+particular it is one for a rigid signal. Reversing the second test yields
+orders $n'_g$ by the same argument.
+
+\lead{Central readings}
+In the third test the same three control substitutions exclude $m_i,a_i,\beta_i$.
+Against $\OO'_j$ the rigid contacts for the substituted rows are respectively
+$z_i\times a'_j,c_i\times a'_j,f_i\times\beta'_j$. In the other direction
+they are $\beta_i[1]\times z'_j,\beta_i\times c'_j,a_i\times f'_j$. Thus deep
+cuts on $t,t'$ occur at ordinary signals $h\in H_i,g\in G_j$.
+
+Fix such a cut at $h$. Every earlier deep cut on $p$ must be at the copy
+$r=h_{\eta_{ih}}$. Otherwise its phase belongs to a row on $p$ whose
+corresponding row on $t$ omits $h$. Use the controls for $m_i,a_i,\beta_i$,
+and \eqref{sep} for a copy of another signal. The given row has only one copy
+of $h$. Substitute this new entry up to the outer cut, using ample outer turns.
+The retained cut at $h$ violates the first consequence of uniqueness.
+The same reasoning fixes the right copy.
+
+Define $A_{h,s}$ to contain the residues of $e$ modulo $n_h$ for which
+\[
+ h_s[d]\,y\,\arc{0_t}{h}{e}\quad\text{is readable for some } d,e\ge0
+\]
+with that residue. Define $B_{g,s}$ by the reversed right-hand condition.
+The prescribed transfers make the masks nonempty. Set $F_{hg}$ to be the
+indicator of the residue pairs of $(d,e)$ for which $h[d]\times g'[e]$ is
+readable. All prescribed origins occur.
+
+\pagebreak[4]
+\lead{Counting readings}
+Use the third test with $k+1,l+1$ inner turns. Restrict its reading between
+successive chosen cuts on $p,t,t',p'$. The two shortest arcs from the origin
+to $h$ and back cost one turn together, as on the right. Thus the reading
+supplies an individual $F$-summand of the expanded \eqref{rect} equal to one, with central residues $k-c,l-d$
+for the two mask residues $c,d$.
+
+Conversely, fix one finite witness to each mask and matrix membership.
+Every contributing choice $(h,g,c,d)$ gives a reading of that same test
+for sufficiently large lengths. Use the prescribed entries, the witnesses,
+outer turns, and powers of the signal generators between witnesses. The
+congruences give integral numbers of repetitions, nonnegative beyond a common
+bound since there are finitely many witnesses. In the middle third of each
+inner segment these readings then cut only at the chosen signal, at turn
+indices congruent to its mask residue, and have at least one such cut.
+Hence the reading determines all four choices. Uniqueness gives \eqref{rect}
+for all large $k,l$, and periodicity gives it everywhere by adding multiples of the two least common multiples. The machine halts.
+
+
+\section{From paths to a finite maximal code}
+Assume henceforth that the machine halts and fix a special solution of
+\eqref{rect}. We construct a completion. In formal series with integer coefficients
+a set denotes its indicator, multiplication sums over all concatenations, and
+inequalities hold coefficientwise. For $D$ with zero constant term,
+$D^*=\sum_{j\ge0}D^j=(1-D)^{-1}$ by telescoping, with finite sums at each word.
+The same rules hold for paths, retaining only composable products, with $1$ the
+sum of all vertex identities. In either setting a series $1+D$ is invertible by
+the same formula applied to $-D$. Write $A$ for the sum of all edges, so
+$(1-A)^{-1}$ contains every path once. Each nonempty path is determined by
+its word.
+
+\lead{Lifting lemma}
+Suppose finite path sets $P,Q$ contain all vertex identities and
+\begin{equation}\label{positive}
+ K=1+P(A-1)Q\ \ge 0
+\end{equation}
+on paths. Call a nonempty member of $P$ a left defect if deleting its last
+edge takes it out of $P$. A right defect is a nonempty member of $Q$ leaving
+$Q$ upon deletion of its first edge. Suppose two integer labels on the vertices
+satisfy, for defects going from $i$ to $j$,
+\begin{equation}\label{rank}
+  \rk(i)\le\tk(j)\quad\text{for left defects},\qquad
+  \rk(i)>\tk(j)\quad\text{for right defects}.
+\end{equation}
+Then the images under $\varphi$ of all nonempty paths in the support of $K$
+belong to one finite maximal code over $\Sigma$.
+
+To prove this, split every nonempty edge word uniquely into maximal paths.
+At a break $i\mid j$ between successive paths, mark the break $L$ if
+$\tk(i)<\rk(j)$ and $R$ otherwise. Let $\pd$ contain the empty word and
+all words whose paths lie in $P$, all but the last being left defects, with
+only $L$ breaks. Define $\qd$ using $Q$, right defects except possibly for
+the first path, and $R$ breaks. These sets are finite. On the first kind of chain, successive paths $k\to i$ and $j\to u$ satisfy $\rk(k)\le\tk(i)<\rk(j)$. On the second they satisfy $\tk(i)\ge\rk(j)>\tk(u)$. The finite ranges of the labels bound both chain lengths.
+
+In the free monoid of edges put $\kd=1+\pd(A-1)\qd$. It agrees with $K$
+on nonempty paths, since every factor of a path is a path. To see positivity
+on any other nonempty word, consider a negative cut from $\pd\qd$. All breaks before
+the cut are $L$, all after it are $R$, and a break at the cut has one of
+these two marks. Thus the break sequence is $L^*R^*$, with a unique middle
+path $w$ preceded by the $L$ breaks and followed by the $R$ breaks. All
+negative cuts lie in $w$, endpoints included.
+
+If all earlier paths are left defects and all later ones right defects, the
+negative cuts count exactly $(PQ)[w]$ splits of $w$. Choosing the distinguished
+edge inside $w$ gives $(PAQ)[w]$ positive contributions, enough by \eqref{positive}.
+
+Otherwise an earlier failure is possible only immediately before $w$, forcing
+a single cut at its left endpoint. The preceding path belongs to $P$ and is
+not a defect. Detach its last edge for a positive contribution, even if the
+path disappears. A later failure forces the right endpoint instead and one
+detaches the first edge of the next path. Both failures cannot occur together.
+
+Thus $\kd\ge0$ has zero constant term. Inverting $1-\kd=\pd(1-A)\qd$ gives
+\[
+  \qd\,\kd^*\,\pd=(1-A)^{-1}.
+\]
+Every edge word has coefficient one on the right. Since both
+outside factors contain the empty word, $\kd^*$ has coefficients at most one.
+Hence $\kd$ is the indicator of a finite code, which stays a code under the
+injective morphism $\varphi$. Assign edge $e$ weight $|\Sigma|^{-|\varphi(e)|}$,
+multiplying along words. Their sum over edges is one, since distributing unit
+mass equally to the children at every internal vertex gives these leaf masses.
+Evaluating $\kd$ therefore gives one. For any nonempty finite code $C$ over $\Sigma$ of maximum
+length $b$, its mass $s=\sum_{w\in C}|\Sigma|^{-|w|}$ satisfies $s^j\le jb+1$, since
+the products of $j$ codewords are distinct and each length has total mass one.
+Thus $s\le1$, and the image code of mass one admits no further word. This proves
+the lemma.
+
+\section{Factorizations on the four cycles}
+We now specify $P,Q$ for the lemma. Calculations on an individual cycle use
+local direction. On the right, reverse paths and interchange $P,Q$ to obtain
+the global sets, since reversal reverses products. Write $A_c$ for the edge
+sum of the cycle currently under consideration, $n_u$ for the order at $u$,
+and use $n=1$ locally on either outer cycle. Write $s$ for any signal, including
+a control, and $d_s=\delta_s$ for its private master. Set
+\[
+ \kappa_{is}=\eta_{is}-1\ \text{for ordinary inner signals},\qquad
+ \kappa_{is}=0\ \text{for controls and outer signals}.
+\]
+Thus $0\le\kappa_{is}<n_s$. A master $m_i$ is incident to the signals of
+row $i$, with these delays, and $d_s$ only to $s$, with delay $n_s-1$.
+Other masters have no incidences. Use $\kappa_{us}$ for these master delays.
+
+\lead{Local sets}
+Include all identities in both sets. In $Q$ take the following additional arcs.
+Each indicated destination has delay zero unless specified.
+\begin{equation}\label{Qcycle}
+\begin{array}{cl}
+\toprule
+\text{Start}&\text{Destinations and extra turns}\\
+\midrule
+ m_i & a_i,\ s\ (\kappa_{is})\ \text{for each incident }s\\
+ a_i & m_i,\ s\ (\kappa_{is})\ \text{for each incident }s\\
+ d_s & s\ (n_s-1)\\
+ s & d_s\\
+ z_i & b_i,m_i\\
+ b_i & z_i,m_i\\
+ c_i & a_i\\
+\bottomrule
+\end{array}
+\end{equation}
+For $P$ take the following arcs, using $0\le k<n_u$ at start $u$ unless
+further restricted.
+\begin{itemize}
+\item From a master $u$ take all destinations, omitting $a_i,z_i,b_i$ when
+$u=m_i$ or $c_i$, and omitting delays $k\equiv\kappa_{us}\pmod{n_s}$ to each
+incident signal $s$.
+\item From $b_i$ take $a_i,b_i$, and the incident signals at precisely the
+delays omitted from $m_i$ to those signals.
+\item From $a_i$ take $z_i,b_i$ at delay zero. Include no other nonidentity arcs.
+\end{itemize}
+
+Let $K_c=\sum_u\arc uu{n_u}$ and $W=QK_c^*$. We claim
+\begin{equation}\label{cycle}
+ WP=(1-A_c)^{-1},\qquad W^{-1}=P(1-A_c),\qquad
+ 1+P(A_c-1)Q=K_c .
+\end{equation}
+It suffices to prove the first equality since the others follow by inversion.
+From a master, its turns and $P$ cover the retained classes once each.
+The contact in $Q$ to an incident signal and its turns give the omitted
+class exactly, since $n_s$ divides the incident master's order. The three
+destinations omitted at $m_i,c_i$ are supplied by $a_i$ and its turns and
+exits. From a signal $s$, the immediate successor $d_s$ supplies every destination other than $s$.
+For return to $s$ this detour adds one turn, so the omitted class $n_s-1$
+at $d_s$ becomes exactly the multiples of $n_s$ supplied directly at $s$.
+
+From $a_i$ the three destinations $a_i,z_i,b_i$ are direct with arbitrary
+turns. For every other destination the route through $m_i$ and the direct
+signal contacts reproduce the master's partition. From $b_i$ use direct
+arcs for $a_i,b_i$, the contact to $z_i$ for $z_i$, and $m_i$ for all remaining
+destinations, with its omitted signal classes supplied directly at $b_i$.
+From $z_i$ keep its own turns and otherwise use $b_i,m_i$ with the same
+partition. These routes start at the first required occurrence. Indeed a
+detour via $v$ adds a turn only for a destination in the half-open cyclic
+interval from the start up to but excluding $v$. For $a_i$ via $m_i$ this
+interval is $\{a_i,z_i,b_i\}$, for $z_i$ via $m_i$ it is $\{z_i,b_i\}$,
+and via an immediate successor it is just the start. The routes from
+$m_i,c_i$ via $a_i$ to $a_i,z_i,b_i$ add no turn. This proves \eqref{cycle}.
+
+
+\lead{Markers}
+A marker $v[k]$ has natural range $0\le k<n_v$ unless a longer delay is
+explicitly indicated. Let $S$ sum all natural master markers. These are exactly
+the terms of $P$ ending at the origin. Hence $WS=\Om$, the sum of all arcs
+ending there. A marker $v[k]$ contributes to $u[d]$ in $Wv[k]$ exactly when
+$\arc uvj\in Q$ (identities included) and
+\begin{equation}\label{vis}
+ d=j+\epsilon(u,v)+k+n_v q,\qquad q\ge0,
+\end{equation}
+where $\epsilon$ is one if the shortest arcs $u$ to $v$ and $v$ to $0$
+together add a turn, and zero otherwise. This follows by inserting the turns
+at $v$ in $QK_c^*$. Call this marker \emph{visible}.
+
+Consider all natural markers and any fixed finite list of longer ones. For fixed $d$ modulo $n$, visibility increases to a stable list as $d$ increases by $n$. The phases on that list are precisely the support in \eqref{rows}.
+For each such phase there is one natural marker, with longer markers tested
+by the same congruence. In $\OO_i$ the index of $m_i$ is $d\bmod n$, and
+that of an inner ordinary $h$ is $d-\eta_{ih}\bmod n_h$, since $h$ precedes
+the row block. In $\tp_i$ the indices of $b_i,m_i$ are $d\bmod n$.
+In $\RR_h$ those of $\delta_h,h$ are $d$ modulo their orders, since reaching
+$h$ from $\delta_h$ costs $(n_h-1)+1$ turns. Rigid phases have index zero.
+
+Let $\nu$ denote the row of a start together with $e=d\bmod n$ where
+needed. The following signed marker sums $V_\nu$ distinguish these classes
+even before stabilization.
+\begin{equation}\label{virtual}
+\begin{array}{c|cccccc}
+ \nu&\OO_i,e&\tp_i,e&\CC_i&\FF_i&\RR_h,e&\NN,e\\ \hline
+ V_\nu&m_i[e]-b_i[e]&b_i[e]&c_i&f_i&\delta_h[e]&0[e]
+\end{array}
+\end{equation}
+Indeed $WV_\nu$ indicates precisely the arcs $u[d]$ of class $\nu$.
+The marker of $m_i$ is visible immediately in $\OO_i,\tp_i$, and that of
+$b_i$ immediately in $\tp_i$ alone. The other displayed masters are
+immediately visible exactly on their own rows by \eqref{vis}. In particular
+$\sum_\nu V_\nu=S$.
+
+\lead{One connecting edge}
+For an edge $z$ from one cycle origin to another, use global direction.
+Let $P_l,Q_l,K_l,A_l$ and $P_r,Q_r,K_r,A_r$ refer to the two cycles.
+Put $W_l=Q_l K_l^*$ and $W_r=K_r^* P_r$, and let $\Om_l,\Om_r$ sum the
+arcs ending at the first origin and starting at the second, respectively.
+To obtain a prescribed polynomial $T_z$ as the part of $K$ with this
+connector alone, it suffices to add $P_z,Q_z$ to $P,Q$ satisfying
+\begin{equation}\label{bridge}
+ W_l T_z W_r + Q_z W_r + W_l P_z=\Om_l z\Om_r .
+\end{equation}
+Indeed multiply on the left by $P_l(1-A_l)$ and on the right by
+$(1-A_r)Q_r$, the two inverses by \eqref{cycle}. This gives exactly
+$T_z=P_l z Q_r+P_l(A_l-1)Q_z+P_z(A_r-1)Q_r$.
+For a terminal edge to a sink the right cycle reduces to its vertex identity.
+
+\section{The central edge}
+All symbols in marker pairs are local, with the right word reversed as in
+$u\times v$. In products use global direction, so the right-hand $W_r$ in
+\eqref{bridge} is the reversal of the local $W$ on $t'$. Put
+\[
+  X_{hg}(k,e)=F_{hg}(k,e),\qquad
+  C_{hj}(k,e)=\sum_{g\in G_j}X_{hg}(k,e-\eta'_{jg}),\qquad
+  C'_{ig}(d,e)=\sum_{h\in H_i}X_{hg}(d-\eta_{ih},e).
+\]
+Each partial sum is binary. For instance choose a row incident to $h$ and
+set $d=k+\eta_{ih}$ in
+\begin{equation}\label{special}
+ \sum_{h\in H_i,\,g\in G_j} X_{hg}(d-\eta_{ih},e-\eta'_{jg})=1 ,
+\end{equation}
+which is \eqref{rect} for the special solution. Use $0\le d,k,e<n$ when
+indexing masters of order $n$ and periodic evaluation for matrix entries.
+
+\lead{Choice of $T_x$}
+Include \eqref{contacts} and all $h[k]\times g'[e]$ in the natural signal
+ranges with $X_{hg}(k,e)=1$. Add the following marker pairs, treating
+$0,0'$ as extra private masters of absent ordinary signals with all
+corresponding matrix entries zero.
+\begin{itemize}
+\item For every $h,j,k$ take $\delta_h[k]\times c'_j$ and
+$\delta_h[k]\times f'_j$. For each $e$ take exactly one of
+\[
+ \begin{cases}
+  \delta_h[k]\times m'_j[e] & C_{hj}(k,e)=0,\\
+  \delta_h[k+n_h]\times b'_j[e] & C_{hj}(k,e)=1 .
+ \end{cases}
+\]
+\item For every $i,g,e$ take $c_i\times\delta'_g[e]$ and $f_i\times\delta'_g[e]$.
+For each $d$ take $m_i[d]\times\delta'_g[e]$ if $C'_{ig}(d,e)=0$, and
+$b_i[d]\times\delta'_g[e]$ otherwise.
+\item Take $\delta_h[k]\times\delta'_g[e]$ exactly when $X_{hg}(k,e)=0$.
+\end{itemize}
+In this list $\beta[1]$ in \eqref{contacts} and $\delta_h[k+n_h]$ in the first rule use literal delays, without reduction.
+
+Each pair of stable rows sees exactly one term. For the first four row
+types, the entries below follow by intersecting \eqref{contacts} with the
+supports in \eqref{rows}, suppressing delays.
+\[
+\begin{array}{c|cccc}
+ &\OO'&\tp'&\CC'&\FF'\\ \hline
+ \OO & \eqref{special}&\beta z'&\beta c'&a f'\\
+ \tp & z a'&z z'&z a'&z f'\\
+ \CC & c a'&c z'&c a'&a f'\\
+ \FF & f\beta'&\beta z'&\beta c'& f\beta'
+\end{array}
+\]
+Against $\OO'_j$ a private row $\RR_h$ sees $C_{hj}$ on its signal and
+$1-C_{hj}$ on its master. Against $\tp'_j$ it sees exactly one of the
+$m'_j,b'_j$ choices, since $k\mapsto k+n_h\bmod n$ permutes the indices
+and preserves $C_{hj}$. Against $\CC'_j,\FF'_j$ it uses $c'_j,f'_j$.
+The right private rows work by the second rule with $C'_{ig}$. Between
+private rows the bit and its complement give one. This includes the origins.
+
+\lead{Completing the finite initial segments}
+For a stable right class $\nu$, let $L_\nu$ sum the left markers paired
+in $T_x$ with right markers visible in that stable class, keeping the actual
+left delays. For an actual right suffix $w$ starting at $0_{t'}$, let $T_w$
+be the sum using only markers already visible there, equivalently the column
+of $T_xW_r$ at $w$. Write $\nu(w)$ for its class using local reversal.
+Then
+\[
+ T_w\le L_{\nu(w)},\qquad
+ G_\nu=\Om_l-W_lL_\nu=W_l(S_l-L_\nu)\ge0 .
+\]
+Indeed every left marker is eventually visible from its own phase in some
+residue class. Stable uniqueness therefore excludes repetitions in $L_\nu$
+and in $W_lL_\nu$, even at short lengths. By \eqref{vis} both deficits are
+finite, since for each of finitely many classes all contacts eventually appear.
+Set, with $V'_\nu$ written in global direction,
+\begin{equation}\label{central}
+ Q_x=\sum_\nu G_\nu\, x\, V'_\nu,\qquad
+ P_x=\sum_w (L_{\nu(w)}-T_w)\,x\,w .
+\end{equation}
+These solve \eqref{bridge}. In the column at $w$ the three terms there give
+$W_lT_w$, $G_{\nu(w)}$ and $W_l(L_{\nu(w)}-T_w)$, summing to $\Om_l$.
+
+\lead{Exact delays}
+The following table computes $G_\nu$ at each left arc $u[d]$.
+The column $\NN'$ is zero. In column $\OO'_j,e$ put $C=C_{hj}(d,e)$ on
+private rows. In column $\RR'_g,e$ put $X_0=X_{hg}(d,e)$ there. On
+$\OO_i$ write $D=\bit{d<\eta_{ih}}$ for the active $h$ of \eqref{special},
+and $D_g=\sum_{h\in H_i}\bit{d<\eta_{ih}}X_{hg}(d-\eta_{ih},e)$.
+Put $p_s=\bit{d<s}$.
+\begin{equation}\label{deficits}
+\begin{array}{c|ccccc}
+ u & \OO'_j,e & \tp'_j,e & \CC'_j & \FF'_j & \RR'_g,e\\ \hline
+ m_i       & D & p_2 & p_1 & p_1 & D_g\\
+ a_i       & D & p_2 & p_1 & 0   & D_g\\
+ b_i       & p_1 & p_1 & p_1 & p_1 &0\\
+ z_i,c_i,0 & 0&0&0&0&0\\
+ \beta_i   & 0&p_1&0&0&0\\
+ f_i       & 0&p_2&p_1&0&0\\
+ \delta_h  & C p_{n_h}&C p_{n_h}&0&0& X_0 p_{n_h}\\
+ h         & 0&C p_{n_h}&0&0&0
+\end{array}
+\end{equation}
+To verify the table, once the congruence in \eqref{vis} selects the natural index $k$, visibility is equivalent to $d\ge j+\epsilon$, since $0\le k<n_v$. From $m_i,a_i$ the costs
+for $h,\beta_i,\beta_i[1]$ are $\eta_{ih},1,2$ respectively, and $a_i$
+costs one from $m_i$ and zero from itself. The $m_i$ marker is immediate.
+From $b_i$ only $z_i$ costs one, while from $z_i,c_i,0$ all relevant contacts
+are immediate. From $\beta_i,f_i$ reaching $\beta_i$ costs zero and one
+respectively, increased by one for $\beta_i[1]$, and $f_i$ is immediate.
+From $\delta_h$ the signal costs $n_h$ and from $h$ it is immediate.
+Their master is immediate from both except for the delayed choice against
+$b'_j$. When $C=1$ that choice is visible exactly when $d\ge n_h$.
+Indeed $d=k+n_h+nq$ with $0\le k<n$ and $q\ge0$ is then solvable,
+and $C_{hj}(k,e)=C_{hj}(d,e)$.
+These costs applied to the unique stable contacts give every entry.
+
+In particular $G_{\tp'_j,e}\ge G_{\OO'_j,e}$, since $\eta_{ih}\le2$.
+Thus the only subtraction in \eqref{virtual} leaves $Q_x$ characteristic.
+For later use the complete list of losses in $P_x$ follows from the same
+criterion on the right. An entry names the missing right marker and the
+possible left phases paired with it.
+\begin{equation}\label{loss}
+\begin{array}{cclc}
+\toprule
+\text{Local start}&\text{Delay }l&\text{Missing marker phase}&\text{Left phases}\\
+\midrule
+ m'_j,a'_j &l<\eta'_{jg}&g'\ (g\in G_j)& h\\
+ m'_j & l=0 & a'_j & c,z\\
+ b'_j & l=0 & z'_j & \beta,c,z\\
+ \delta'_g & l<n'_g & g' & h\\
+ f'_j & l=0 & \beta'_j & f\\
+\bottomrule
+\end{array}
+\end{equation}
+In fact ordinary signals precede the row blocks, whereas $\beta'_j$ follows
+them and is immediate from $\OO'_j$. Backward contacts from $m'_j,b'_j$
+and the private masters have exactly the costs listed. All remaining
+right contacts are immediate, with no delayed right marker in $T_x$.
+
+In particular, $P_x$ has no term ending at $0_{t'}$, and
+\eqref{deficits} shows that $Q_x$ has no term starting at $0_t$.
+These two facts will account for paths with no intervening turn.
+
+
+\clearpage
+\section{Transfers and probes}
+Return to local notation on either side. Use $p,t,y$ also for the right
+cycles and their connector in local direction, with the right delays.
+Subscripts on $P,Q,W,S$ specify the cycle or the exact sequence of connectors.
+Write $\bar u$ for an outer phase corresponding to an inner phase $u$ when
+both occur in a formula.
+
+\lead{The transfer}
+Let $T_y$ be the sum of the prescribed transfers. In a stable outer row
+$\nu$ collect the continuations after $y$ of transfers whose outer marker
+is visible. Their sum $Y_\nu$ has the form $q_\nu Q_t$, where $q_\nu$
+is the following path from the inner origin.
+\begin{equation}\label{qrow}
+\begin{array}{c|cccccc}
+ \nu&\OO_i&\tp_i&\CC_i&\FF_i&\RR_\sigma&\NN\\ \hline
+ q_\nu & [0,a_i]_0 &[0,z_i]_0 &[0,c_i]_0&
+ [0,\beta_i]_{\alpha_{\bar\beta_i}} &[0,h]_{\alpha_\sigma}&[0,0]_0
+\end{array}
+\end{equation}
+Here $\sigma=h_s$. The formula follows by reading \eqref{Qcycle} from the endpoint
+of $q_\nu$. In particular the route through $a_i$ to $h$ costs
+$1+\kappa_{ih}=\eta_{ih}$, and to $\beta_i$ it costs one on the left and
+zero on the right. From any signal its private master is the next phase.
+
+Let $B_\nu$ sum the strict prefixes of $q_\nu$, including the empty prefix
+when $q_\nu$ is nonempty. For an actual outer arc $w$ ending at the origin
+let $Y_w$ be the continuations using only the markers visible at $w$.
+Define
+\begin{equation}\label{transfer}
+ P_y=\sum_\nu V_\nu\,y\,B_\nu,\qquad
+ Q_y=\sum_w w\,y\,(Y_{\nu(w)}-Y_w),
+\end{equation}
+using outer $V_\nu$. Both are finite sets. Indeed
+$B_{\tp_i}-B_{\OO_i}$ consists just of $[0,a_i]_0$. By \eqref{vis}, the
+only missing outer contacts are at delay zero, from $\bar m_i$ to $\bar a_i$,
+from $\bar b_i$ to $\bar z_i$, and from any private master to its signal.
+All signals follow all five-phase blocks on $p$. To check \eqref{bridge},
+fix the outer arc $w$. The first two terms together give
+$Y_{\nu(w)} K_t^* P_t=q_{\nu(w)}(1-A_t)^{-1}$ by \eqref{cycle}.
+These are exactly the paths starting at the inner origin after removal of
+the strict prefixes $B_{\nu(w)}$, which the last term restores.
+
+For any outer signal $\sigma$, including a control, write $D_\sigma$ for
+its outer private master marker and $I_\sigma$ for its incidences. We will use
+\begin{equation}\label{sub}
+ P_p(A_p-1)D_\sigma
+   =\sigma-D_\sigma-\sum_{i\in I_\sigma} V_{\OO_i}.
+\end{equation}
+In fact $W_p(D_\sigma+\sum_{i\in I_\sigma}V_{\OO_i}-\sigma)=D_\sigma$.
+On incident ordinary rows the signal is immediately visible. On its private
+row both markers are immediately visible except from the master at delay
+zero, where the signal alone is missing. All other rows give zero.
+Apply \eqref{cycle} to obtain \eqref{sub}.
+
+\lead{Probes}
+For a probe $D$ on either cycle let $C_D$ sum all natural markers of the
+selected phases. For its edge $w=V_D$ take
+\[
+ P_w=0,\qquad Q_w=(\Om-WC_D)w .
+\]
+This is a finite set by \eqref{vis}, since every stable row sees exactly
+one selected marker. Equation \eqref{bridge} gives $K_w=C_Dw$,
+including all required words. An outer probe has no preceding connector.
+Inner probes will be handled together with the central edge.
+
+\newpage
+\section{Paths crossing several connectors}
+Attach the right outer cycle first in local direction, then the left one.
+This order lets one calculation handle paths with two or three connectors.
+
+\lead{A common calculation}
+Work locally. Fix an exit edge $z$ at the inner origin, either a probe or
+the central edge in the direction under consideration. For a path $\xi=zv$
+continuing beyond it, define
+\[
+ \gamma_\xi=Q[v],\qquad G_\xi[u]=Q[u\,\xi]
+\]
+for inner arcs $u$ ending at the origin. Here square brackets on a polynomial
+extract a coefficient. These data are taken from the part already built,
+before attaching the current outer cycle. We suppress the subscript $\xi$
+on $\gamma,G$. In all uses $G$ vanishes at starts $0,z_i,c_i$.
+Prior to adding any terms spanning the transfer and exit together, the
+coefficient polynomial of the outer paths before $y\,t^d\,\xi$ is
+\begin{equation}\label{attach}
+ \sum_\nu V_\nu b_\nu(d),\qquad
+ b_\nu(d)=
+ \begin{cases}
+  \gamma & t^d\text{ is a strict prefix of }q_\nu,\\
+  G[u] & t^d=q_\nu u .
+ \end{cases}
+\end{equation}
+Indeed the distinguished edge or negative cut cannot be past the exit, since no current $P$ term spans both $y$ and the exit. The possible terms of $P(A-1)Q$ are $P_p y G$, $P_y(A_t-1)G$ and $P_y$ followed by
+the exit with weight $\gamma$, with the common tail understood. Here $G$ is viewed as a polynomial of inner arcs. Since
+$S_p=\sum V_\nu$ and $1_{0_t}+B_\nu(A_t-1)=q_\nu$ by telescoping along
+the cycle, we get \eqref{attach} because $t^d$ and $q_\nu$ are comparable
+prefixes. The corrections below are made simultaneously for all tails of the current attachment.
+
+At $d=0$ the sum is $\gamma$ times the nonneutral master markers, hence nonnegative.
+At $d\ge1$ the $\tp,\CC$ and neutral rows give zero. By \eqref{qrow} the
+remaining expression is
+\begin{equation}\label{demand}
+ \sum_i V_{\OO_i} G[a_i[d-1]]+\sum_\sigma D_\sigma p_\sigma(d),
+ \quad
+ p_\sigma(d)=
+ \begin{cases}
+  \gamma & d\le\alpha_\sigma,\\
+  G[\pi(\sigma)[d-1-\alpha_\sigma]] & d>\alpha_\sigma .
+ \end{cases}
+\end{equation}
+The second sum is over all outer signals, including controls. If we can write
+\begin{equation}\label{alloc}
+ G[a_i[d-1]]=\sum_{\sigma:\ i\in I_\sigma}\lambda_\sigma(d),
+ \qquad 0\le\lambda_\sigma(d)\le p_\sigma(d)
+\end{equation}
+with binary coefficients, add $D_\sigma y t^d\xi$ to $Q$ whenever
+$\lambda_\sigma(d)=1$. By \eqref{sub} the result in \eqref{demand} is
+\[
+ \sum_\sigma\big(\sigma\lambda_\sigma(d)
+       +D_\sigma(p_\sigma(d)-\lambda_\sigma(d))\big)\ge0 .
+\]
+The same calculation holds coefficientwise for a collection of tails.
+For probes, $\gamma=1$ and $G=\Om-WC_D$. The starts $0,z_i,c_i$ see their
+selected marker immediately. From $a_i$ the only possible delay is for
+a selected signal, with cost $\alpha_\sigma$ for its incident copy.
+Thus take $\lambda_\sigma(d)=\bit{\pi(\sigma)\in D}\bit{d\le\alpha_\sigma}$.
+This handles inner probes on both sides.
+
+\lead{Right attachment across the central edge}
+Translate the local calculation back into global words. For the gap
+$x(t')^d y'$ we collect all left prefixes within $t$ at once. The weights $\gamma$
+in \eqref{attach} form $S_l$, the terms of $P_t$ ending at the left origin,
+and the coefficients $G$ come from $P_x$ because reversal interchanges
+$P,Q$. Table \eqref{loss} shows that starts $0',z'_j,c'_j,\beta'_j,g'$
+have no losses. Hence at $d\ge1$ the only private contributions come from
+ordinary copies $\sigma=g'_s$ with $d\le\alpha_\sigma$. For each such copy put
+\[
+ k=(d-1-\alpha_\sigma)\bmod n'_g,\qquad
+ L_{g,k}=\sum_{h,\ 0\le r<n_h} X_{hg}(r,k)\,h[r].
+\]
+The first row of \eqref{loss} gives the ordinary contribution from $a'_j$
+as the sum of these $L_{g,k}$ over incident copies. Indeed the missing
+right marker has index $k$ by \eqref{vis}. Thus for each copy the part to
+treat is, writing $\diamond$ for insertion of $x(t')^d y'$ with right
+markers reversed,
+\begin{equation}\label{rightpair}
+ S_l\diamond D_\sigma+
+ L_{g,k}\diamond\sum_{j\in I_\sigma}V_{\OO'_j}.
+\end{equation}
+To obtain a coefficientwise upper bound for $L_{g,k}$, take the stable
+column $\nu=(\RR'_g,k)$ from \eqref{central}, where $k<n'_g\le n$ is a
+valid private master index. Its $L_\nu$ contains $L_{g,k}$. Add
+\[
+ G_\nu\diamond D_\sigma\ \text{ to } Q,\qquad
+ L_{g,k}\diamond D_\sigma\ \text{ to } P .
+\]
+The first addition replaces $S_l$ in \eqref{rightpair} by $L_\nu$, because
+$P_t(A_t-1)G_\nu=L_\nu-S_l$. The second applies the reversed identity
+\eqref{sub}. The result is
+\[
+ L_{g,k}\diamond \sigma+(L_\nu-L_{g,k})\diamond D_\sigma\ge0 .
+\]
+No further connector follows $p'$, and these two additions cannot multiply
+each other on a path. This proves positivity for $x,y'$.
+
+
+\lead{Left attachment, including the three-connector paths}
+Take $\xi=xv$. For $v$ within $t'$, the pairs $(\gamma,G)$ follow from
+\eqref{virtual} and \eqref{central}. With right markers understood in global
+direction, the full list of potentially nonzero pairs is
+\begin{equation}\label{tails}
+\begin{array}{c|cccccc}
+ v&m'_j[e]&b'_j[e]&c'_j&f'_j&\delta'_g[e]&0'[e]\\ \hline
+ \gamma&1&0&1&1&1&1\\
+ G&G_{\OO'_j,e}&G_{\tp'_j,e}-G_{\OO'_j,e}&G_{\CC'_j}&G_{\FF'_j}&G_{\RR'_g,e}&0
+\end{array}
+\end{equation}
+For $v$ crossing $y'$, the only additional nonzero $G$ are from the preceding
+right attachment. For
+$v=(t')^{d'}y'\rev(D_\sigma)$ with $\sigma=g'_s$ and $1\le d'\le\alpha_\sigma$,
+we have $G=G_{\RR'_g,k}$ with $k=(d'-1-\alpha_\sigma)\bmod n'_g$.
+Also $\gamma=1$, because the corresponding local $(t')^{d'}$ is a strict prefix
+in \eqref{transfer} for this private row. This is precisely the
+$\delta'_g[k]$ column of \eqref{tails}. Other tails with $G=0$ require no
+correction. Thus it suffices to check \eqref{alloc} for \eqref{tails}.
+
+For each ordinary outer copy $\sigma=h_s$ and $1\le d\le\alpha_\sigma$
+put $k=(d-1-\alpha_\sigma)\bmod n_h$. Take
+\[
+ \lambda_\sigma(d)=C_{hj}(k,e)\ \text{in column }m'_j[e],\qquad
+ \lambda_\sigma(d)=X_{hg}(k,e)\ \text{in column }\delta'_g[e].
+\]
+These sum on each incident row to the required $D,D_g$ of \eqref{deficits}
+at delay $d-1$, by \eqref{special}. In both columns $p_\sigma(d)=1$.
+For $c'_j$ take the control $\bar\beta_i$ on each row at $d=1$, again with
+$p_{\bar\beta_i}(1)=1$. In column $b'_j[e]$ the required difference on row
+$i$ is $\bit{d\le2}-\bit{d\le\eta_{ih}}$, with $h$ active at $(d-1,e)$.
+It is one only for $d=2$ and $\eta_{ih}=1$. In exactly this case take
+$\lambda_{\bar\beta_i}(2)=1$. Although $\gamma=0$ here,
+$p_{\bar\beta_i}(2)=G[\beta_i[0]]=1$ by \eqref{deficits}.
+Set all unspecified coefficients to zero. This proves \eqref{alloc}
+and finishes the corrections for all paths crossing several connectors.
+
+All added sets are finite. The corrections use only finitely many columns and gaps of at most two turns. Connector sequences distinguish the different parts of $P,Q$,
+and within the corrections the outer private marker and gap identify the copy
+and delay. All terms have coefficient zero or one in each set.
+
+\lead{External edges}
+Entry edges and isolated edges occur in neither $P$ nor $Q$. A path
+containing one can contribute only through $PAQ$, with that edge distinguished. This gives the isolated edges themselves and every required entry
+word by the outer version of \eqref{Qcycle}, including the identity continuation.
+The reversed statement supplies the right entries. Probes terminate at their
+own sinks locally, so the preceding calculation exhausts all remaining paths.
+We have proved \eqref{positive}. No correction with more connectors changes
+a path with fewer. Thus \eqref{cycle}, \eqref{bridge} and the definitions of
+$T_x,T_y,C_D$ give every prescribed path in the support of $K$. In particular the required origin entries yield the paths $h\times g'$ themselves, since zero is in each natural range.
+
+\clearpage
+\section{Verification of the lifting inequalities}
+Use the following two labels on both cycles of each side. The $h,\delta$
+columns also apply to ordinary copies and their private masters.
+\begin{equation}\label{labels}
+\begin{array}{l@{\qquad}c|rrrrrrrrrr}
+ &&0&m&f&\delta&c&b&a&z&\beta&h\\ \hline
+ \text{left}&\rk&2&2&1&2&0&0&2&0&0&1\\
+            &\tk&2&2&2&2&2&0&0&-1&0&0\\
+ \text{right}&\rk&2&2&2&2&2&1&1&0&1&1\\
+            &\tk&1&1&1&1&0&0&1&0&0&0
+\end{array}
+\end{equation}
+Give fresh sources $\rk=-2$ and fresh sinks $\tk=-1$, taking unused labels
+zero. We check \eqref{rank} by the possible locations of defects.
+
+\lead{Within a cycle}
+In the local set $P$ a defect from a master ends at a master. Indeed an arc to
+a signal shortens to the preceding master, and arcs to $a,z,b$ shorten
+successively to $c,a,z$ at allowed delays. The exits from $a$ are closed
+under shortening. Thus the only other possible defects start at $b$ and
+end at $a,b$ or a signal. In local $Q$ the only possible defects are
+\[
+ m,a\longrightarrow a,h,\beta,\qquad
+ \delta\longrightarrow h,\qquad f\longrightarrow\beta,\qquad
+ b\longrightarrow z.
+\]
+The remaining nonidentity contacts in \eqref{Qcycle} are single edges or
+the routes from $a,z$ to $m$ whose immediate suffixes are present.
+For $P$ the first group ends at label $\tk=2$ and the second starts at
+$\rk=0$ with $\tk=0$ at the end. For $Q$ the starts have positive $\rk$
+and ends have $\tk=0$, except $b\to z$ with $0>-1$.
+On the right the lists reverse and exchange roles. Reversed local $Q$
+defects have starting label at most one and ending label one, except
+$z'\to b'$ with both zero. Reversed local $P$ defects go from a master
+to a master with $2>1$ or $2>0$, or from $a',b'$ or a signal to $b'$
+with $1>0$.
+
+\lead{One connector}
+For $P_x$ every term in \eqref{loss} ending at $m',a',\delta',f'$ starts
+at label at most one, and those ending at $b'$ start at zero. For $Q_x$,
+starts $m,a,\delta$ have label two, greater than every right ending label.
+From $f,h$ the only possible ends are $b',c'$ with label zero.
+Starts $b,\beta$ cannot give right defects. Indeed all their terms have
+delay zero, and \eqref{deficits} with \eqref{tails} retains the same
+suffix from $m,f$ respectively. For $b$ the $b'$ difference is zero,
+and every ordinary delay is at least one. For $\beta$ the only column is
+$b'$ and its difference at $f$ is also one. No other starts occur.
+
+For $P_y$ strict prefixes in \eqref{transfer} shorten within their sets
+or to the outer master marker in $P_p$. Only the difference
+$B_{\tp_i}-B_{\OO_i}$ can give a defect, from $\bar b_i$ to $a_i$, with
+both labels zero. For $Q_y$ the missing contacts listed after \eqref{transfer}
+give $\bar m\to a,\bar\delta\to h,\bar f\to\beta,\bar b\to z$,
+satisfying the strict inequality. On the right these reverse to left defects
+with $1\le1$ or $0\le0$, and the reversed $\bar b\to a$ gives a right
+defect with $1>0$.
+
+\lead{Several connectors and probes}
+For $x,y'$ the added $P$ terms go from $h$ to the outer private master
+with $1\le1$. The added $Q$ terms start at $m,a,\delta$ by the private
+column of \eqref{deficits}, with $2>1$. All other corrections across the
+central edge are in $Q$ and start at an outer ordinary private master
+of label two or at $\bar f$ of label one. The latter corrections end
+only at $c',b'$ of label zero, as the control choices in \eqref{tails}
+show. Finally every left probe addition is in $Q$ ending at a fresh sink,
+and every right probe addition is in $P$ starting at a fresh source.
+Their inequalities follow from the assigned labels.
+
+The lifting lemma now gives a finite maximal code over $\Sigma$ containing
+the image of each prescribed path as a generator. Thus $X$ has such a
+completion exactly when the machine halts. The finite code test at the
+start of the proof converts any proposed decision algorithm on finite codes
+into a decision algorithm for blank-tape halting, a contradiction.
+\hfill$\square$
+\end{document}
