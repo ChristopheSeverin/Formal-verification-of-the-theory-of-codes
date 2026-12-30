@@ -10,6 +10,15 @@ A collection of mathematical proofs about variable-length codes. Each entry incl
 | $\{aa,abab,baaa,b\}$ is a smallest code not included in any finite maximal code. | [PDF](proofs/smallest-noncompletable-code/manuscript/smallest_noncompletable_code.pdf) · [LaTeX](proofs/smallest-noncompletable-code/manuscript/smallest_noncompletable_code.tex) | [Theorem in Lean](proofs/smallest-noncompletable-code/lean/SmallestNoncompletable/MainTheorem.lean) · [Proof guide](proofs/smallest-noncompletable-code/README.md) |
 | There are three distinct finite maximal binary codes of 253 words each, none of which is commutatively prefix. | [PDF](proofs/three-binary-counterexamples/manuscript/three_binary_counterexamples.pdf) · [LaTeX](proofs/three-binary-counterexamples/manuscript/three_binary_counterexamples.tex) | [Theorem in Lean](proofs/three-binary-counterexamples/lean/ThreeBinary/MainTheorem.lean) · [Proof guide](proofs/three-binary-counterexamples/README.md) |
 
+## Formalization in progress
+
+[Inclusion in a finite maximal code](proofs/undecidable-code-completion/README.md)
+has an [English manuscript](proofs/undecidable-code-completion/manuscript/undecidability_of_finite_code_completion.pdf)
+and [LaTeX source](proofs/undecidable-code-completion/manuscript/undecidability_of_finite_code_completion.tex).
+Lean proves the undecidability of the intermediate system of masked equations.
+The [reduction to finite code completion](proofs/undecidable-code-completion/lean/CodeCompletion/MainTheorem.lean)
+still has explicit construction hypotheses. The final theorem on words remains open in this formalization.
+
 ## Verify the formal proofs
 
 With Git, Bash and the Lean toolchain manager `elan` installed, run the following command from the repository root.
