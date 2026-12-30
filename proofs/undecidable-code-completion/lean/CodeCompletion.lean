@@ -1,7 +1,5 @@
 module
 
-public import CodeCompletion.GraphArcsWalk
-public import CodeCompletion.LiftConcreteLayout
-public import CodeCompletion.LiftLabels
+public import CodeCompletion.LiftConcreteDefectsGraph
 public import CodeCompletion.LiftTransferFinite
 public import CodeCompletion.MainTheorem

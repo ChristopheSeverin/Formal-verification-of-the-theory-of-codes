@@ -146,7 +146,7 @@ private theorem span_avoids (paths : ∀ w ∈ P, w.IsChain R)
 
 section Convolution
 
-private theorem snoc_conv (p q : Series E) (x : Word E) (a : E) :
+theorem snoc_conv (p q : Series E) (x : Word E) (a : E) :
     (p ⋆ q) (x ++ [a]) = p (x ++ [a]) * q [] +
       (p ⋆ (fun u => q (u ++ [a]))) x := by
   induction x generalizing p with
@@ -156,7 +156,7 @@ private theorem snoc_conv (p q : Series E) (x : Word E) (a : E) :
     simp only [shift, List.cons_append]
     omega
 
-private theorem backwards_conv (p q : Series E) :
+theorem backwards_conv (p q : Series E) :
     backwards (p ⋆ q) = backwards q ⋆ backwards p := by
   funext w
   induction w generalizing p q with
@@ -169,7 +169,7 @@ private theorem backwards_conv (p q : Series E) :
     rw [aux, Nat.mul_comm, show shift a (backwards q) = backwards (fun u => q (u ++ [a])) by
       funext x; simp [shift, backwards]]
 
-private theorem backwards_letters : backwards (letters : Series E) = letters := by
+theorem backwards_letters : backwards (letters : Series E) = letters := by
   funext w
   cases w with
   | nil => rfl
@@ -186,7 +186,7 @@ private theorem backwards_letters : backwards (letters : Series E) = letters := 
       | [_] => simp at non
       | _ :: _ :: _ => rfl
 
-private theorem rev_rev (p : Series E) : backwards (backwards p) = p := by
+theorem rev_rev (p : Series E) : backwards (backwards p) = p := by
   funext x; simp [backwards]
 
 /-- Comparison of the two kinds of cuts at a single nonempty word. -/

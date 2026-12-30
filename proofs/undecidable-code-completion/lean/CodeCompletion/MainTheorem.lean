@@ -1,7 +1,7 @@
 module
 
 public import CodeCompletion.PanelsComplete
-public import CodeCompletion.GraphExact
+public import CodeCompletion.GraphAssembly
 public import CodeCompletion.Slices
 public import CodeCompletion.ReadingGraphWords
 public import CodeCompletion.LiftEncoding
@@ -96,20 +96,7 @@ theorem solves_of_completion (hc : Completable d.plan.words) :
 /-- The local factors are needed only on the original edge alphabet.
 The conditions are coefficient inequalities on composable paths, plus
 the two label inequalities for the missing prefixes and suffixes. -/
-structure Factors where
-  compose : Fin d.plan.size → Fin d.plan.size → Prop
-  P : Set (List (Fin d.plan.size))
-  Q : Set (List (Fin d.plan.size))
-  paths : ∀ w ∈ P, w.IsChain compose
-  qpaths : ∀ w ∈ Q, w.IsChain compose
-  p0 : [] ∈ P
-  q0 : [] ∈ Q
-  fp : P.Finite
-  fq : Q.Finite
-  r : Fin d.plan.size → ℤ
-  t : Fin d.plan.size → ℤ
-  labels : Lift.Labels P Q r t
-  positive : ∀ w, w ≠ [] → w.IsChain compose → Lift.Good (Lift.poly P) (Lift.poly Q) w
+structure Factors extends Lift.Factors (Fin d.plan.size) where
   strict : ∀ w ∈ d.plan.paths, w ∈ Lift.positivePaths compose P Q
 
 theorem complete_of_factors (C : d.Factors) : Completable d.plan.words :=
@@ -118,14 +105,7 @@ theorem complete_of_factors (C : d.Factors) : Completable d.plan.words :=
 
 /-- The construction only requires a periodic family of binary matrices
 with the specific incidences and delays, and the prescribed origins. -/
-structure Central (n : ℕ) where
-  R : Lift.Central.Rectangle d.I d.J d.H d.G
-  left : R.left = d.A.row
-  right : R.right = d.B.row
-  eta : ∀ i h, R.eta i h = Grid.offset (d.A.variant i h)
-  eta' : ∀ j g, R.eta' j g = Grid.offset (d.B.variant j g)
-  periodic : ∀ h g x y, R.X h g x y =
-    R.X h g (x % (d.A.period n h : ℤ)) (y % (d.B.period n g : ℤ))
+structure Central (n : ℕ) extends GraphCode.Sheet d.A d.B n where
   prescribed : ∀ h g, d.pins h g → R.X h g 0 0 = 1
 
 def toCentral {n : ℕ} [NeZero n] {P : Grid.Physical d.A d.B n} (hp : P.Exact d.pins) :
@@ -248,5 +228,54 @@ theorem statement_of_build
     (build : ∀ m, (Realization.compiled (instructions m)).diagram.Build) : Statement :=
   statement_of_diagrams (fun m => Realization.compiled (instructions m))
     (GraphCode.plan_prim.to_comp.comp instructions_prim.to_comp) build
+
+namespace GraphCode
+
+open Clock.Post.Effective.Links
+open Lift.Cycle.Numbering (Column)
+
+/-- The remaining task is to realize the specified tables simultaneously
+on the four-cycle alphabet, including positivity on arbitrary paths
+and both rank inequalities. The hypothesis only asks for agreement on
+cycles, entries and one connector. The prescribed support is a consequence. -/
+def Assembly (e : Instructions) : Prop :=
+  ∀ (n : ℕ) (hn : 2 ≤ n) (D : Sheet (Links.A e) (Links.B e) n),
+    (∀ h g, Links.origin e h g → D.R.X h g 0 0 = 1) →
+    ∀ [Nonempty (AxisI e)] [Nonempty (AxisJ e)]
+      [Fintype (Node (AxisI e) (AxisH e))] [Fintype (Node (AxisJ e) (AxisG e))]
+      [Fintype (Node (AxisI e) (Reading.Graph.Copy (Links.A e)))]
+      [Fintype (Node (AxisJ e) (Reading.Graph.Copy (Links.B e)))]
+      [Fintype (Column (outerOrders (Links.A e)))]
+      [Fintype (Column (outerOrders (Links.B e)))]
+      [Fintype (Column (innerOrders (Links.B e) hn (right_first e)))],
+    ∃ F : Lift.Factors (Edges e), Tables D (left e) (right e) hn (left_first e) (right_first e)
+      F.compose F.P F.Q
+
+theorem build_of_assembly {e : Instructions} (h : Assembly e) :
+    (Realization.compiled e).diagram.Build := by
+  intro n hn C
+  let _ : Nonempty (AxisI e) := ⟨.inl (markRow e false),fun _ => false⟩
+  let _ : Nonempty (AxisJ e) := ⟨.inl (markRow e true),fun _ => false⟩
+  let _ := ((left e).numbering .left).vertex_finite
+  let _ := ((right e).numbering .right).vertex_finite
+  let _ := ((left e).outer.numbering .outer).vertex_finite
+  let _ := ((right e).outer.numbering .outer).vertex_finite
+  let _ := Fintype.ofFinite (Node (AxisI e) (AxisH e))
+  let _ := Fintype.ofFinite (Node (AxisJ e) (AxisG e))
+  let _ := Fintype.ofFinite (Node (AxisI e) (Reading.Graph.Copy (Links.A e)))
+  let _ := Fintype.ofFinite (Node (AxisJ e) (Reading.Graph.Copy (Links.B e)))
+  let _ := Fintype.ofFinite (Column (outerOrders (Links.A e)))
+  let _ := Fintype.ofFinite (Column (outerOrders (Links.B e)))
+  let _ := Fintype.ofFinite (Column (innerOrders (Links.B e) hn (right_first e)))
+  obtain ⟨F,T⟩ := h n hn C.toSheet C.prescribed
+  obtain ⟨D,support⟩ := bound_generators F
+    (Tables.generators _ _ _ _ _ _ T C.prescribed)
+  exact ⟨⟨D,support⟩⟩
+
+end GraphCode
+
+theorem statement_of_assembly
+    (build : ∀ m, GraphCode.Assembly (instructions m)) : Statement :=
+  statement_of_build fun m => GraphCode.build_of_assembly (build m)
 
 end CodeCompletion

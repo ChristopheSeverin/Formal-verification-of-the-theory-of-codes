@@ -212,7 +212,7 @@ variable (o : Orders I S)
 def left : Table I S := fun u v k => k < o.order u ∧ o.keep u v k
 
 theorem order_pos (u : Vertex I S) : 0 < o.order u := by
-  cases u <;> first | exact o.positive | exact o.pos _ | exact Nat.one_pos
+  cases u <;> first | exact o.positive | exact o.pos _ | exact o.master_pos _ | exact Nat.one_pos
 
 theorem left_unit (u : Vertex I S) : left o u u 0 := by
   refine ⟨order_pos _ _,?_⟩
@@ -400,7 +400,11 @@ theorem language_finite {T : Table I S} (n : ℕ) (bound : ∀ a b d, T a b d �
   exact ⟨(a,b,⟨d,bound _ _ _ h⟩),rfl⟩
 
 theorem order_le (v : Vertex I S) : o.order v ≤ o.n := by
-  cases v <;> first | exact le_rfl | exact o.positive | exact Nat.le_of_dvd o.positive (o.divides _)
+  cases v <;> first
+    | exact le_rfl
+    | exact o.positive
+    | exact Nat.le_of_dvd o.positive (o.divides _)
+    | exact Nat.le_of_dvd o.positive (o.master_dvd _)
 
 theorem left_finite : (B.language (left o)).Finite :=
   B.language_finite o.n fun u _ _ h => h.1.trans_le (order_le o u)

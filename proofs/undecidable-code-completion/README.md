@@ -94,14 +94,41 @@ The input of `instanceWords` is the index of the universal computation.
 `halts_of_completable` proves that completion implies halting for this
 very function. Both proofs are unconditional.
 
-The sole hypothesis of `statement_of_build` is `Diagram.Build` for these
-instances. It asks for finite path factors given a special periodic solution
-of the central rectangle. The proof must realize the cycle and connector
-calculations simultaneously. This includes identifying the visibility and
-exit profiles in the graph word convolutions, proving positivity for all
-composable paths, locating every prescribed generator in the positive
-support and classifying all defects. This is the missing direction from
-a halting computation to a completion.
+### Single connectors
+
+[GraphCycleOrders](lean/CodeCompletion/GraphCycleOrders.lean) fixes all four
+sets of orders, including order one for the private master of a control.
+[GraphCycleCosts](lean/CodeCompletion/GraphCycleCosts.lean) computes the delays
+from the actual positions in the compiler's lists.
+[GraphSheetEvaluation](lean/CodeCompletion/GraphSheetEvaluation.lean) proves
+that the concrete central matrix is balanced. It evaluates actual and stable
+visibility, including the two delayed marker families. The resulting
+coefficients of the word series follow from
+[LiftConcreteVisibilityBridge](lean/CodeCompletion/LiftConcreteVisibilityBridge.lean).
+[GraphSheetHits](lean/CodeCompletion/GraphSheetHits.lean) proves every contact
+and prescribed origin has the required delay.
+
+[GraphProbe](lean/CodeCompletion/GraphProbe.lean) and
+[GraphSupportAssembly](lean/CodeCompletion/GraphSupportAssembly.lean) treat
+the probes and transfers. [GraphAssembly](lean/CodeCompletion/GraphAssembly.lean)
+combines these results with the turn and entry calculations. Its theorem
+`Tables.generators` proves that any two factors agreeing with the listed
+tables contain every required path in the positive support. The argument
+uses no information about the coefficients on paths crossing multiple
+connectors. [GraphPacking](lean/CodeCompletion/GraphPacking.lean) transfers
+the typed support to the exact bounded alphabet of the computed plan.
+
+### Open proof obligation
+
+`statement_of_assembly` reduces the goal to `GraphCode.Assembly` on the
+computed instances. This requires constructing two finite languages on
+the typed graph, verifying agreement with all the single-connector tables
+simultaneously, and proving positivity and the two rank inequalities
+globally. In particular the corrections across two and three connectors
+must be realized in the same languages. The coefficient calculation for
+an isolated connector does not prove this. The earlier theorem
+`statement_of_build` states the obligation on the bounded alphabet instead.
+Both statements are conditional.
 
 ## Verification
 

@@ -54,6 +54,19 @@ open CodeCompletion
 #print axioms CodeCompletion.halts_of_completable
 #check statement_of_build
 #print axioms CodeCompletion.statement_of_build
+#check Lift.Connector.coefficient
+#check Lift.Cycle.Numbering.Selector.coefficient
+#check GraphCode.Sheet.balanced
+#check GraphCode.Sheet.contacts
+#check GraphCode.Sheet.pin
+#check GraphCode.SideAgreement.crossing_support
+#check GraphCode.Tables.generators
+#check GraphCode.bound_generators
+#check GraphCode.build_of_assembly
+#check statement_of_assembly
+#print axioms CodeCompletion.statement_of_assembly
+#print CodeCompletion.GraphCode.Assembly
+#print CodeCompletion.Lift.Factors
 #print CodeCompletion.Diagram.Build
 #print CodeCompletion.Diagram.Factors
 #print axioms CodeCompletion.masked_systems_undecidable

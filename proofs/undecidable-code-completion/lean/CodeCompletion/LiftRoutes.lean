@@ -111,6 +111,12 @@ structure Orders (I S : Type*) where
   period : S → ℕ
   pos : ∀ s, 0 < period s
   divides : ∀ s, period s ∣ n
+  /-- Ordinary signals have private masters of order n. The private
+  master of a control is itself rigid, with order one. -/
+  master : S → ℕ
+  master_pos : ∀ s, 0 < master s
+  master_dvd : ∀ s, master s ∣ n
+  dvd_master : ∀ s, period s ∣ master s
   delay : I → S → Option ℕ
   lt : ∀ i s j, delay i s = some j → j < period s
 
@@ -136,7 +142,8 @@ def missing (i : I) (v : Vertex I S) (k : ℕ) : Prop :=
   ∃ s j, v = signal s ∧ o.delay i s = some j ∧ k % o.period s = j
 
 def order : Vertex I S → ℕ
-  | origin | m _ | b _ | delta _ => o.n
+  | origin | m _ | b _ => o.n
+  | delta s => o.master s
   | signal s => o.period s
   | _ => 1
 
@@ -250,9 +257,9 @@ private theorem private_master (s : S) (v : Vertex I S) (d : ℕ) :
   · subst v
     simp [contact,order,keep]
     have := o.pos s
-    exact omitted _ _ o.positive (o.pos s) (o.divides s) (by omega) d
+    exact omitted _ _ (o.master_pos s) (o.pos s) (o.dvd_master s) (by omega) d
   · simp [contact,order,keep,h,via_false]
-    exact full _ o.positive d
+    exact full _ (o.master_pos s) d
 
 private theorem ordinary_signal (s : S) (v : Vertex I S) (d : ℕ) :
     ∃! x, o.contact (delta s) v (if v = signal s then 1 else 0) d x ∨
@@ -260,9 +267,9 @@ private theorem ordinary_signal (s : S) (v : Vertex I S) (d : ℕ) :
   by_cases h : v = signal s
   · subst v
     simp [contact,order,keep]
-    exact private_return _ _ o.positive (o.pos s) (o.divides s) d
+    exact private_return _ _ (o.master_pos s) (o.pos s) (o.dvd_master s) d
   · simp [contact,order,keep,h,via_false]
-    exact full _ o.positive d
+    exact full _ (o.master_pos s) d
 
 /-- All route tables give one and only one split at each delay,
 for arbitrary incidences subject to the delay and divisibility bounds. -/
