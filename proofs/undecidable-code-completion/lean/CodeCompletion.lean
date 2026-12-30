@@ -1,6 +1,6 @@
 module
 
-public import CodeCompletion.EnumeratePanels
+public import CodeCompletion.GraphArcsWalk
 public import CodeCompletion.LiftConcreteLayout
 public import CodeCompletion.LiftLabels
 public import CodeCompletion.LiftTransferFinite

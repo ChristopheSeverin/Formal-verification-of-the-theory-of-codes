@@ -47,7 +47,13 @@ open CodeCompletion
 #check Grid.Data.forced_zero
 #check Lift.lifting
 #check statement_of_diagrams
-#check statement_of_compiler
+#check GraphCode.prescriptions
+#check instance_prim
+#check halts_of_completable
+#print axioms CodeCompletion.instance_prim
+#print axioms CodeCompletion.halts_of_completable
+#check statement_of_build
+#print axioms CodeCompletion.statement_of_build
 #print CodeCompletion.Diagram.Build
 #print CodeCompletion.Diagram.Factors
 #print axioms CodeCompletion.masked_systems_undecidable

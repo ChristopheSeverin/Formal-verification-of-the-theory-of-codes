@@ -15,9 +15,9 @@ A collection of mathematical proofs about variable-length codes. Each entry incl
 [Inclusion in a finite maximal code](proofs/undecidable-code-completion/README.md)
 has an [English manuscript](proofs/undecidable-code-completion/manuscript/undecidability_of_finite_code_completion.pdf)
 and [LaTeX source](proofs/undecidable-code-completion/manuscript/undecidability_of_finite_code_completion.tex).
-Lean proves the undecidability of the intermediate system of masked equations.
+Lean proves the reduction to rectangles, computes the binary instances and proves that completion implies halting.
 The [reduction to finite code completion](proofs/undecidable-code-completion/lean/CodeCompletion/MainTheorem.lean)
-still has explicit construction hypotheses. The final theorem on words remains open in this formalization.
+still requires the global path-factor construction for the converse. The final theorem on words remains open in this formalization.
 
 ## Verify the formal proofs
 

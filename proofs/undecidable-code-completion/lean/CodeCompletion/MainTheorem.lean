@@ -1,17 +1,16 @@
 module
 
 public import CodeCompletion.PanelsComplete
-public import CodeCompletion.ReplicateOrder
+public import CodeCompletion.GraphExact
 public import CodeCompletion.Slices
 public import CodeCompletion.ReadingGraphWords
 public import CodeCompletion.LiftEncoding
 
 /-! # The finite completion problem
 
-The masked-system result below is unconditional. The theorem on words
-is conditional on a family of diagrams satisfying the listed construction
-obligations. In particular, declaring the target `Statement` is separate
-from exhibiting a proof of it.
+The reduction computes the entire binary instance. Its necessity direction
+is unconditional. The remaining obligation in statement_of_build is the
+construction of the global finite path factors on positive instances.
 -/
 
 @[expose] public section
@@ -192,19 +191,21 @@ theorem necessary (h : Completable F.plan.words) : Solvable e := by
   obtain ⟨P,hP⟩ := F.diagram.solves_of_completion h
   exact Links.sound (e := e) P hP
 
-open Grid.Replicate Grid.Replicate.Ordered
+/-- The selected realization uses the primitive recursive graph compiler. -/
+def compiled (e : Instructions) : Realization e where
+  plan := GraphCode.plan e
+  left := GraphCode.layout true (GraphCode.left e) (GraphCode.normalized_ok _)
+  right := GraphCode.layout false (GraphCode.right e) (GraphCode.normalized_ok _)
+  central := GraphCode.center
+  prescriptions w := by
+    rw [GraphCode.plan,GraphCode.words]
+    apply or_congr_right
+    apply or_congr_right
+    apply or_congr_right
+    exact GraphCode.prescriptions (GraphCode.left e) (GraphCode.right e)
+        (GraphCode.normalized_ok _) (GraphCode.normalized_ok _) (GraphCode.mem_pins e) w
 
-/-- Each list of instructions admits precisely the prescribed generators
-and the three guards, using the specified block order on all four cycles.
-This proof does not give a computability theorem for the family. -/
-theorem exists_graph (e : Instructions) : Nonempty (Realization e) := by
-  obtain ⟨s,t,P,hsize,words,_⟩ :=
-    ordered_plan (Links.scheme e).leftAxis (Links.scheme e).rightAxis
-      ((Links.scheme e).prescribed Links.required)
-  exact ⟨⟨P,arrangedLayout (Links.scheme e).leftAxis (fun r => t (.inl r)) true,
-    arrangedLayout (Links.scheme e).rightAxis (fun r => t (.inr (.inl r))) false,
-    Reading.edge false true ((t (.inr (.inr ()))).val + 1),
-    fun w => by rw [hsize]; exact words w⟩⟩
+theorem exists_graph (e : Instructions) : Nonempty (Realization e) := ⟨compiled e⟩
 
 theorem halts_of_completion {m : ℕ} (R : Realization (instructions m))
     (h : Completable R.plan.words) : Halts m :=
@@ -233,11 +234,19 @@ theorem statement_of_diagrams (d : ∀ m, Realization (instructions m))
     (fun _ => one_mem _) (fun m => (d m).halts_of_completion)
     (fun m => (d m).sufficient (build m))
 
-/-- The entire machine and equation compilation is primitive recursive.
-The remaining effective operation is the production of numbered paths. -/
-theorem statement_of_compiler (d : ∀ e : Instructions, Realization e)
-    (effective : Computable fun e => (d e).plan.description)
-    (build : ∀ m, (d (instructions m)).diagram.Build) : Statement :=
-  statement_of_diagrams (fun m => d (instructions m)) (effective.comp instructions_prim.to_comp) build
+/-- The binary compiler is primitive recursive even before the code test. -/
+def instanceWords (m : ℕ) := (Realization.compiled (instructions m)).plan.words
+
+theorem instance_prim : Primrec instanceWords := GraphCode.compiled_prim
+
+theorem halts_of_completable {m : ℕ} (h : Completable (instanceWords m)) : Halts m :=
+  (Realization.compiled (instructions m)).halts_of_completion h
+
+/-- Only the global path-factor construction remains. All data of the
+instance, including the list of numbered prescriptions, are fixed. -/
+theorem statement_of_build
+    (build : ∀ m, (Realization.compiled (instructions m)).diagram.Build) : Statement :=
+  statement_of_diagrams (fun m => Realization.compiled (instructions m))
+    (GraphCode.plan_prim.to_comp.comp instructions_prim.to_comp) build
 
 end CodeCompletion

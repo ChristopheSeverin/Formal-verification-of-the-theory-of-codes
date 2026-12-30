@@ -79,25 +79,29 @@ completion parses any particular word.
 | §7 | [Slices](lean/CodeCompletion/Slices.lean) supplies the central equations. [LiftCentralRows](lean/CodeCompletion/LiftCentralRows.lean) and [LiftCentralVisibility](lean/CodeCompletion/LiftCentralVisibility.lean) give deficits, stabilization and the correction theorem under the specified indexing and cost hypotheses. |
 | §§8–10 | [LiftTransferBridge](lean/CodeCompletion/LiftTransferBridge.lean), [LiftTransferPaths](lean/CodeCompletion/LiftTransferPaths.lean) and [LiftTransferFinite](lean/CodeCompletion/LiftTransferFinite.lean) give the transfer identities, simultaneous allocations, finite bounds and coefficient calculations for the specified profiles. [LiftLabels](lean/CodeCompletion/LiftLabels.lean) checks both inequalities for classified defects. |
 
-## Remaining construction
+## The remaining construction
 
-The theorem `statement_of_diagrams` requires a single family of realizations
-satisfying **both** of the following properties.
+The reduction now fixes the entire family of binary instances.
+[GraphViewPanels](lean/CodeCompletion/GraphViewPanels.lean) encodes rows,
+signals, variants and pins. [GraphPhasesProbes](lean/CodeCompletion/GraphPhasesProbes.lean)
+enumerates all probes. [GraphComposition](lean/CodeCompletion/GraphComposition.lean)
+computes the numbered paths and spells them in binary.
+[GraphExact](lean/CodeCompletion/GraphExact.lean) identifies the resulting
+list with exactly the prescriptions used in the necessity proof.
 
-1. Prove `effective` for the chosen family. The finite existence proof uses
-   arbitrary enumerations. A uniform algorithm must pass from the computed
-   incidences to the ordered phases, probes, edge numbers and list of
-   prescribed paths. [Compiler](lean/CodeCompletion/Compiler.lean) already
-   proves primitive recursiveness of the last binary spelling step.
-2. Prove `Diagram.Build` for the same family. The global finite path sets
-   must realize the cycle and connector calculations simultaneously. This
-   includes identifying the visibility and exit profiles in the graph word
-   convolutions, proving positivity for all composable paths, locating every
-   prescribed generator in the positive support and classifying all defects.
+The input of `instanceWords` is the index of the universal computation.
+`instance_prim` proves that this function is primitive recursive, and
+`halts_of_completable` proves that completion implies halting for this
+very function. Both proofs are unconditional.
 
-`Realization.completion_iff` depends on the second property alone. Neither
-of these properties is supplied by the existence of a finite realization
-for each input.
+The sole hypothesis of `statement_of_build` is `Diagram.Build` for these
+instances. It asks for finite path factors given a special periodic solution
+of the central rectangle. The proof must realize the cycle and connector
+calculations simultaneously. This includes identifying the visibility and
+exit profiles in the graph word convolutions, proving positivity for all
+composable paths, locating every prescribed generator in the positive
+support and classifying all defects. This is the missing direction from
+a halting computation to a completion.
 
 ## Verification
 
@@ -112,5 +116,5 @@ make -B papers
 
 The audit traverses the public declarations of `CodeCompletion` and checks
 transitive axiom dependencies against `propext`, `Classical.choice` and
-`Quot.sound`. The construction hypotheses are ordinary parameters of
-the conditional theorem. A passing audit leaves these parameters to be supplied.
+`Quot.sound`. A passing audit of the conditional theorem leaves its
+construction hypothesis to be proved.
